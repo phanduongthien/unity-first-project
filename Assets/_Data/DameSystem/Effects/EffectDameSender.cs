@@ -51,6 +51,14 @@ public class EffectDameSender : DameEffectSender
         return this.effectCtrl.GetName() == "ProjectTie3";
     }
 
+    // ProjectTie1 = dan sung may cua thap -> he so sung may. Con lai la dan cua player -> gay x suc manh
+    protected override float GetDamageMultiplier()
+    {
+        if (!PlayerUpgrades.HasInstance) return 1f;
+        if (this.effectCtrl.GetName() == "ProjectTie1") return PlayerUpgrades.Instance.GunDamageMul;
+        return PlayerUpgrades.Instance.PlayerDamageMul;
+    }
+
     // dameReceiver = null khi dan trung san/vat ran khong co mau (xem DameEffectSender.IsEnvironment)
     protected override void OnHit(DameReceiver dameReceiver, Collider collider)
     {
@@ -91,7 +99,7 @@ public class EffectDameSender : DameEffectSender
         if (hit == null) return;
         BurnZone burnZone = hit.GetComponent<BurnZone>();
         if (burnZone == null) burnZone = hit.gameObject.AddComponent<BurnZone>(); // tu gan, khoi lam tay
-        burnZone.StartBurn(this.damageHeavyAttackMaintain, this.heavyRadius, this.damageHeavyAttackMaintainTime);
+        burnZone.StartBurn(this.ScaleDamage(this.damageHeavyAttackMaintain), this.heavyRadius, this.damageHeavyAttackMaintainTime);
 
         // Hit3 phai song it nhat bang thoi gian dot roi moi ve pool
         if (hit.Despawn is EffectDespawn effectDespawn)

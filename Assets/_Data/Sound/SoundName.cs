@@ -7,7 +7,7 @@ public enum SoundName
     noSound = 0,
 
     //Music
-    LastStand = 1,
+    DMC = 1,
 
     //SFX
     LaserLightShoot = 100,

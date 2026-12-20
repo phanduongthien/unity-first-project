@@ -4,7 +4,7 @@ using UnityEngine;
 
 public class SoundManager : SaiSingleton<SoundManager>
 {
-    [SerializeField] protected SoundName bgName = SoundName.LastStand;
+    [SerializeField] protected SoundName bgName = SoundName.DMC;
     [SerializeField] protected MusicCtrl bgMusic;
     [SerializeField] protected SoundSpawnerCtrl ctrl;
     public SoundSpawnerCtrl Ctrl => ctrl;

@@ -91,6 +91,13 @@ public class EnemyMoving : SaiMonoBehaviour
             return;
         }
 
+        // Dang bi choang: dung yen, khong duoi, khong danh (EnemyStun tu day lui)
+        if (this.enemyCtrl.EnemyStun != null && this.enemyCtrl.EnemyStun.IsStunned)
+        {
+            agent.isStopped = true;
+            return;
+        }
+
         // Duoi player truoc, khong duoi thi moi di duong / danh nha
         if (this.ChasePlayer(agent)) return;
 

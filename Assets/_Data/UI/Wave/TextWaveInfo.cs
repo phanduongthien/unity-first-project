@@ -27,6 +27,6 @@ public class TextWaveInfo : TextAbstract
         if (this.enemySpawning.IsWaveRunning)
             this.textPro.text = man + " - Quai con: " + this.enemySpawning.RemainingEnemies;
         else
-            this.textPro.text = "Nghi... chuan bi " + man;
+            this.textPro.text = "Nghi " + Mathf.CeilToInt(this.enemySpawning.ShopTimeLeft) + "s... chuan bi " + man + " (P: Shop)";
     }
 }

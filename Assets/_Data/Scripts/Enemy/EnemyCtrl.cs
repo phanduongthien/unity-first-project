@@ -15,6 +15,8 @@ public abstract class EnemyCtrl : PoolObj
     public DameReceiver EnemyDameReceiver=>enemyDameReceiver;
     [SerializeField] protected EnemyAttack enemyAttack;
     public EnemyAttack EnemyAttack => enemyAttack;
+    [SerializeField] protected EnemyStun enemyStun;
+    public EnemyStun EnemyStun => enemyStun;
     protected override void LoadComponents()
     {
         base.LoadComponents();
@@ -24,6 +26,13 @@ public abstract class EnemyCtrl : PoolObj
         this.LoadAnimator();
         this.LoadEnemyDameReceiver();
         this.LoadEnemyAttack();
+        this.LoadEnemyStun();
+    }
+    protected virtual void LoadEnemyStun()
+    {
+        if (this.enemyStun != null) return;
+        this.enemyStun = GetComponentInChildren<EnemyStun>();
+        if (this.enemyStun == null) this.enemyStun = gameObject.AddComponent<EnemyStun>();
     }
     // Quai nao chua co EnemyAttack thi tu gan vao, khoi phai keo tay cho tung con
     protected virtual void LoadEnemyAttack()

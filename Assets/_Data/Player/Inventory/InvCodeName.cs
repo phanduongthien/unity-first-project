@@ -6,6 +6,6 @@ public enum InvCodeName
 {
     NoName = 0,
     Items = 1,
-    Currency = 2
-    
+    Currency = 2,
+    Wand=3
 }

@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 521d3dff18824134a6c141d5e6f9ee40, type: 3}
+  m_Name: HouseRepair
+  m_EditorClassIdentifier: 
+  code: 2
+  displayName: Sua nha
+  description: Hoi 200 mau nha
+  currency: 4
+  basePrice: 40
+  priceGrowth: 1.0
+  maxLevel: 0
+  order: 2

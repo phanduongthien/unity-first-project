@@ -62,6 +62,8 @@ public class InputManager : SaiSingleton<InputManager>
     {
         // Player dang cho hoi sinh thi khong ngam, khong ban
         if (PlayerCtrl.HasInstance && PlayerCtrl.Instance.IsDead) return false;
+        // Dang mo shop thi chuot dung de bam nut, khong ngam ban
+        if (UIShop.HasInstance && UIShop.Instance.IsShow) return false;
         return Input.GetMouseButton(1);
     }
 }
