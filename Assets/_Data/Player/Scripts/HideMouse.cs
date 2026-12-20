@@ -17,7 +17,8 @@ public class HideMouse : MonoBehaviour
     void LateUpdate()
     {
         bool isGameOver = GameManager.HasInstance && GameManager.Instance.IsGameOver;
-        bool anyUIOpen = InventoryUI.Instance.IsShow || UISetting.Instance.IsShow || isGameOver;
+        bool isShopOpen = UIShop.HasInstance && UIShop.Instance.IsShow;
+        bool anyUIOpen = InventoryUI.Instance.IsShow || UISetting.Instance.IsShow || isGameOver || isShopOpen;
         if (anyUIOpen == this.isMouseShowing) return; // khong doi thi khong set lai
         this.SetMouse(anyUIOpen);
     }

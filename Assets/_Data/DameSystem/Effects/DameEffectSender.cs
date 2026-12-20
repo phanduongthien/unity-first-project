@@ -60,11 +60,23 @@ public class DameEffectSender : SaiMonoBehaviour
     public virtual void SendDameLight(DameReceiver dameReceiver)
     {
         if (dameReceiver == null) return; // trung san/tuong thi khong co mau de tru
-        dameReceiver.Deduct(this.damageLightAttack);
+        dameReceiver.Deduct(this.ScaleDamage(this.damageLightAttack));
     }
     public virtual void SendDameHeavy(DameReceiver dameReceiver)
     {
-        dameReceiver.Deduct(this.damageHeavyAttack);
+        dameReceiver.Deduct(this.ScaleDamage(this.damageHeavyAttack));
+    }
+
+    // He so nang cap tu shop. Lop con (EffectDameSender) chon he so cua gay hay cua sung may
+    protected virtual float GetDamageMultiplier()
+    {
+        return 1f;
+    }
+
+    // Dame goc x he so, lam tron, it nhat 1
+    protected virtual int ScaleDamage(int damage)
+    {
+        return Mathf.Max(1, Mathf.RoundToInt(damage * this.GetDamageMultiplier()));
     }
 
     // No: moi DameReceiver trong ban kinh heavyRadius bi dame heavy DUNG 1 LAN
@@ -75,7 +87,19 @@ public class DameEffectSender : SaiMonoBehaviour
         foreach (DameReceiver receiver in receivers)
         {
             this.SendDameHeavy(receiver);
+            this.StunEnemy(receiver, center);
         }
+    }
+
+    // Quai trung vu no heavy -> lui lai + choang. Thoi gian choang lay tu PlayerUpgrades (nang cap trong shop)
+    protected virtual void StunEnemy(DameReceiver receiver, Vector3 center)
+    {
+        EnemyDameReceiver enemyReceiver = receiver as EnemyDameReceiver;
+        if (enemyReceiver == null || enemyReceiver.EnemyCtrl == null) return; // nha, player, tuong... thi bo qua
+        EnemyStun stun = enemyReceiver.EnemyCtrl.EnemyStun;
+        if (stun == null) return;
+        float duration = PlayerUpgrades.HasInstance ? PlayerUpgrades.Instance.StunDuration : 1f;
+        stun.Stun(duration, center);
     }
 
     // Dung chung cho no va vung dot. HashSet de 1 con quai co nhieu collider cung chi tinh 1 lan

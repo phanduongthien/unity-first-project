@@ -128,18 +128,23 @@ public class TowerTageting : SaiMonoBehaviour
     {
         if (target == null || this.origin == null)
             return false;
-        Vector3 direction = target.transform.position - this.origin.position;
+        // Ngam vao giua than quai (TowerTagettable), khong ngam vao chan
+        Transform aimPoint = target.TowerTagettable != null ? target.TowerTagettable.transform : target.transform;
+        Vector3 direction = aimPoint.position - this.origin.position;
         float distance = direction.magnitude;
-        // Visualize Raycast rays in the Scene
-        if (Physics.Raycast(this.origin.position,direction.normalized, 
-            out RaycastHit hit, distance,obstacleMask))
+        // Bo qua Trigger, va bo qua collider cua quai / thap:
+        // chi tuong, nha, dat... moi duoc tinh la vat can
+        RaycastHit[] hits = Physics.RaycastAll(this.origin.position, direction.normalized,
+            distance, obstacleMask, QueryTriggerInteraction.Ignore);
+        foreach (RaycastHit hit in hits)
         {
+            if (hit.collider.GetComponentInParent<EnemyCtrl>() != null) continue;
+            if (hit.collider.GetComponentInParent<TowerCtrl>() != null) continue;
             Vector3 directionToCollider = hit.point - this.origin.position;
-            float distanceToCollider = directionToCollider.magnitude;
-            Debug.DrawRay(this.origin.position, directionToCollider.normalized * distanceToCollider, Color.red);
+            Debug.DrawRay(this.origin.position, directionToCollider, Color.red);
             return false;
         }
-        Debug.DrawRay(this.origin.position, direction.normalized * distance, Color.green);
+        Debug.DrawRay(this.origin.position, direction, Color.green);
         return true;
     }
 } 

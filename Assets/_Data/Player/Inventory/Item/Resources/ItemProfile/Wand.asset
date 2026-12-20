@@ -15,4 +15,4 @@ MonoBehaviour:
   itemCode: 2
   invCodeName: 1
   itemName: Wand
-  isStackable: 0
+  isStackable: 1

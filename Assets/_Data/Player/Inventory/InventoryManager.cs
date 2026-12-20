@@ -53,6 +53,7 @@ public class InventoryManager : SaiSingleton<InventoryManager>
     {
         return GetByName(InvCodeName.Currency);
     }
+
     public virtual InventoryCtrl Items()
     {
         return GetByName(InvCodeName.Items);

@@ -4,7 +4,7 @@ using UnityEngine;
 
 // Sinh quai theo dot (level).
 // Moi level: so quai = baseCount + countPerLevel x level (L1: 9, L2: 12, L3: 15...).
-// Giet het dot -> nghi restTime giay -> len level -> dot moi dong hon, trau hon, danh dau hon.
+// Giet het dot -> mo shop shopTime giay (hoac bam Danh tiep) -> len level -> dot moi dong hon, trau hon, danh dau hon.
 public class EnemySpawning : EnemyManagerAbstract
 {
     [SerializeField] protected float spawnSpeed = 0.5f;   // bao nhieu giay sinh 1 con
@@ -17,7 +17,11 @@ public class EnemySpawning : EnemyManagerAbstract
     [Header("Dot quai theo level")]
     [SerializeField] protected int baseCount = 25;
     [SerializeField] protected int countPerLevel = 20;
-    [SerializeField] protected float restTime = 5f;       // nghi giua 2 dot (sau nay mo shop o day)
+    // Thoi gian mo shop sau khi xong level L = baseShopTime - shopTimePerLevel x (L - 1), it nhat minShopTime
+    // (Doi ten bien moi de Unity lay so moi, khong giu so cu da luu trong scene)
+    [SerializeField] protected float baseShopTime = 60f;
+    [SerializeField] protected float shopTimePerLevel = 3f;
+    [SerializeField] protected float minShopTime = 15f;
 
     [Header("Quai manh dan theo level")]
     [SerializeField] protected int baseHP = 25;
@@ -28,11 +32,14 @@ public class EnemySpawning : EnemyManagerAbstract
     [Header("Dang chay (chi de xem)")]
     [SerializeField] protected int toSpawn = 0;           // con bao nhieu con chua sinh trong dot nay
     [SerializeField] protected bool isWaveRunning = false;
+    [SerializeField] protected bool isShopTime = false;
+    [SerializeField] protected float shopTimeLeft = 0f;
 
     public int ToSpawn => toSpawn;
     public int AliveCount => spawnEnemies.Count;
     public int RemainingEnemies => toSpawn + spawnEnemies.Count;
     public bool IsWaveRunning => isWaveRunning;
+    public float ShopTimeLeft => shopTimeLeft;
     public int CurrentLevel => GameManager.HasInstance ? GameManager.Instance.Level : 1;
 
     protected List<EnemyCtrl> spawnEnemies = new List<EnemyCtrl>();
@@ -49,6 +56,24 @@ public class EnemySpawning : EnemyManagerAbstract
         this.RemoveDeadOne();
     }
 
+    // Dem nguoc thoi gian shop, het gio thi tu danh tiep
+    protected virtual void Update()
+    {
+        if (!this.isShopTime) return;
+        if (GameManager.HasInstance && GameManager.Instance.IsGameOver) return;
+        this.shopTimeLeft -= Time.deltaTime;
+        if (this.shopTimeLeft <= 0f) this.StartNextWaveNow();
+    }
+
+    // Nut "Danh tiep" trong shop goi ham nay
+    public virtual void StartNextWaveNow()
+    {
+        if (this.isWaveRunning) return;
+        this.isShopTime = false;
+        this.shopTimeLeft = 0f;
+        this.StartWave();
+    }
+
     public virtual int GetEnemyCount(int level)
     {
         return this.baseCount + this.countPerLevel * level;
@@ -58,6 +83,11 @@ public class EnemySpawning : EnemyManagerAbstract
     public virtual float GetSpawnDelay(int level)
     {
         return Mathf.Max(0.1f, this.spawnSpeed - this.spawnSpeedPerLevel * (level - 1));
+    }
+
+    public virtual float GetShopTime(int clearedLevel)
+    {
+        return Mathf.Max(this.minShopTime, this.baseShopTime - this.shopTimePerLevel * (clearedLevel - 1));
     }
 
     public virtual Vector3 GetSpawnPosition()
@@ -114,13 +144,15 @@ public class EnemySpawning : EnemyManagerAbstract
     protected virtual void WaveCleared()
     {
         this.isWaveRunning = false;
-        Debug.Log("Xong level " + this.CurrentLevel + ", nghi " + this.restTime + " giay", gameObject);
+        float shopTime = this.GetShopTime(this.CurrentLevel); // tinh theo level VUA danh xong, truoc khi NextLevel
+        Debug.Log("Xong level " + this.CurrentLevel + ", mo shop " + shopTime + " giay", gameObject);
         if (GameManager.HasInstance)
         {
-            GameManager.Instance.SetState(GameState.Shop);
             GameManager.Instance.NextLevel();
+            GameManager.Instance.SetState(GameState.Shop); // UIShop nghe su kien nay de tu mo
         }
-        Invoke(nameof(this.StartWave), this.restTime);
+        this.shopTimeLeft = shopTime;
+        this.isShopTime = true;
     }
 
     // Quai lay tu pool co the con mau cua level truoc -> dat lai theo level hien tai

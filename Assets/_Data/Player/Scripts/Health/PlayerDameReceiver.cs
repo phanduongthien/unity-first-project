@@ -58,9 +58,12 @@ public class PlayerDameReceiver : DameReceiver
     }
 
     // Quai goi ham nay khi danh trung player
+    // Giap (mua bang Exp trong shop) giam bot dame, it nhat van mat 1 mau
     public virtual int TakeEnemyHit(int hp)
     {
-        return base.Deduct(hp);
+        float armor = PlayerUpgrades.HasInstance ? PlayerUpgrades.Instance.ArmorReduce : 0f;
+        int damage = Mathf.Max(1, Mathf.RoundToInt(hp * (1f - armor)));
+        return base.Deduct(damage);
     }
 
     public virtual float GetRespawnTime(int level)
