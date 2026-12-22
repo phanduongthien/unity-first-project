@@ -31,6 +31,12 @@ public class GameManager : SaiSingleton<GameManager>
         return this.bossLevels.Contains(lv);
     }
 
+    // Level boss thu may trong list: level 3 -> 0, level 6 -> 1, level 8 -> 2. Khong phai level boss -> -1
+    public virtual int GetBossIndex(int lv)
+    {
+        return this.bossLevels.IndexOf(lv);
+    }
+
     public virtual void SetState(GameState newState)
     {
         if (this.state == newState) return;
