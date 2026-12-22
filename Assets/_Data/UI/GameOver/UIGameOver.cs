@@ -87,6 +87,9 @@ public class UIGameOver : SaiSingleton<UIGameOver>
     public virtual void Show()
     {
         this.isShow = true;
+        // Canvas ve tu tren xuong duoi trong Hierarchy, con cuoi cung nam tren het
+        // -> bang thua che thanh mau boss, chu hoi sinh, shop...
+        transform.SetAsLastSibling();
         if (this.showHide != null) this.showHide.gameObject.SetActive(true);
         this.RandomBackground();
         this.UpdateText();

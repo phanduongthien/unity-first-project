@@ -20,7 +20,7 @@ public class EnemyMoving : SaiMonoBehaviour
 
     [Header("Duoi player")]
     [SerializeField] protected float detectRange = 10f;   // player lai gan hon so met nay thi quai duoi
-    [SerializeField] protected float loseTime = 6.5f;     // player ra ngoai tam bao nhieu giay thi quai bo, quay ve duong
+    [SerializeField] protected float loseTime = 6.5f;     // player ra ngoai tam bao nhieu giay thi quai bo, di tiep tu point gan nhat
     [SerializeField] protected bool isChasing = false;
     protected float lostTimer = 0f;
     public bool IsChasing => isChasing;
@@ -86,6 +86,13 @@ public class EnemyMoving : SaiMonoBehaviour
         if (agent == null || !agent.isOnNavMesh) return;
 
         if (!this.canMove || this.enemyCtrl.EnemyDameReceiver.IsDead())
+        {
+            agent.isStopped = true;
+            return;
+        }
+
+        // Dang nhay dap / dang gam: de EnemyAttackJump, BossCtrl tu lo
+        if (this.enemyCtrl.IsBusy)
         {
             agent.isStopped = true;
             return;
@@ -168,6 +175,8 @@ public class EnemyMoving : SaiMonoBehaviour
         agent.isStopped = true;
         if (toHouse.sqrMagnitude > 0.001f)
             this.enemyCtrl.transform.rotation = Quaternion.LookRotation(toHouse);
+        EnemyAttackJump jump = this.enemyCtrl.EnemyAttackJump;
+        if (jump != null && jump.TryJumpHouse(hitPoint)) return;
         if (attack != null) attack.AttackHouse(house);
     }
 
@@ -214,6 +223,10 @@ public class EnemyMoving : SaiMonoBehaviour
         }
         else this.lostTimer = 0f;
 
+        // Player o tam vua phai: thu nhay dap
+        EnemyAttackJump jump = this.enemyCtrl.EnemyAttackJump;
+        if (jump != null && jump.TryJumpPlayer(playerPos, distance)) return true;
+
         EnemyAttack attack = this.enemyCtrl.EnemyAttack;
         float range = attack != null ? attack.AttackRange : 2f;
 
@@ -231,11 +244,70 @@ public class EnemyMoving : SaiMonoBehaviour
         return true;
     }
 
-    // Bo duoi: currentPoint van giu nguyen nen quai quay lai dung point dang di do
+    // Bo duoi (player chet hoac chay thoat): di tiep tu cho gan nhat, khong quay lai point cu
     protected virtual void StopChase()
     {
+        if (!this.isChasing) return; // ham nay bi goi moi frame khi player chet, chi xu ly 1 lan
         this.isChasing = false;
         this.lostTimer = 0f;
+        this.RejoinPath();
+    }
+
+    // Tim point gan nhat tinh tu point dang di do tro ve sau (khong bao gio lui ve point da qua).
+    // Neu nha con gan hon moi point -> di danh nha luon
+    protected virtual void RejoinPath()
+    {
+        if (this.isFinish) return; // da het duong roi thi cu di danh nha
+        if (this.enemyPath == null) this.LoadEnemyPath();
+        if (this.enemyPath == null) return;
+
+        NavMeshAgent agent = this.enemyCtrl.Agent;
+        Point nearest = null;
+        float nearestDistance = Mathf.Infinity;
+
+        Point point = this.currentPoint != null ? this.currentPoint : this.enemyPath.GetPoint(0);
+        while (point != null)
+        {
+            float distance = this.GetWalkDistance(agent, point.transform.position, 3f);
+            if (distance < nearestDistance)
+            {
+                nearestDistance = distance;
+                nearest = point;
+            }
+            point = point.NextPoint;
+        }
+
+        if (HouseCtrl.HasInstance && !HouseCtrl.Instance.IsDestroyed)
+        {
+            Vector3 housePoint = HouseCtrl.Instance.ClosestPoint(this.enemyCtrl.transform.position);
+            float range = this.enemyCtrl.EnemyAttack != null ? this.enemyCtrl.EnemyAttack.AttackRange : 2f;
+            float houseDistance = this.GetWalkDistance(agent, housePoint, range + 3f);
+            if (houseDistance < nearestDistance)
+            {
+                this.isFinish = true;
+                return;
+            }
+        }
+
+        // Khong tim duoc duong toi point nao thi giu nguyen point cu
+        if (nearest != null) this.currentPoint = nearest;
+    }
+
+    // Quang duong phai di bo (vong qua tuong), khong phai duong chim bay.
+    // Khong toi duoc thi tra ve vo cuc
+    protected virtual float GetWalkDistance(NavMeshAgent agent, Vector3 position, float sampleRange)
+    {
+        if (!NavMesh.SamplePosition(position, out NavMeshHit hit, sampleRange, NavMesh.AllAreas)) return Mathf.Infinity;
+
+        NavMeshPath walkPath = new NavMeshPath();
+        if (!agent.CalculatePath(hit.position, walkPath)) return Mathf.Infinity;
+        if (walkPath.status != NavMeshPathStatus.PathComplete) return Mathf.Infinity;
+
+        Vector3[] corners = walkPath.corners;
+        float distance = 0f;
+        for (int i = 1; i < corners.Length; i++)
+            distance += Vector3.Distance(corners[i - 1], corners[i]);
+        return distance;
     }
 
     protected virtual void FindNextPoint()
@@ -266,7 +338,7 @@ public class EnemyMoving : SaiMonoBehaviour
     protected virtual void CheckMoving()
     {
         if (this.enemyCtrl.Animator == null) return;
-        this.isMoving = this.enemyCtrl.Agent.velocity.magnitude > 0.1f;
+        this.isMoving = !this.enemyCtrl.IsBusy && this.enemyCtrl.Agent.velocity.magnitude > 0.1f;
         this.enemyCtrl.Animator.SetBool("isMoving", this.isMoving);
     }
 

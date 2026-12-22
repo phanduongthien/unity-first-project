@@ -32,7 +32,7 @@ public class EnemyStun : SaiMonoBehaviour
     {
         base.Start();
         this.hasTrigger = this.HasAnimatorParam(this.animTrigger);
-        if (!this.hasTrigger) Debug.LogWarning(transform.name + ": Animator chua co Trigger '" + this.animTrigger + "'", gameObject);
+        if (!this.hasTrigger && this.animTrigger != "") Debug.LogWarning(transform.name + ": Animator chua co Trigger '" + this.animTrigger + "'", gameObject);
     }
 
     protected virtual void OnEnable()
@@ -45,6 +45,9 @@ public class EnemyStun : SaiMonoBehaviour
     public virtual void Stun(float duration, Vector3 fromPoint)
     {
         if (this.enemyCtrl.EnemyDameReceiver.IsDead()) return;
+
+        // Dang nhay dap ma bi choang -> huy don nhay
+        if (this.enemyCtrl.EnemyAttackJump != null) this.enemyCtrl.EnemyAttackJump.Cancel();
 
         this.stunTimer = Mathf.Max(this.stunTimer, duration);
 
