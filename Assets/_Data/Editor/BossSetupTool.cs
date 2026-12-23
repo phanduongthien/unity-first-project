@@ -107,6 +107,189 @@ public static class BossSetupTool
         ShowReport("Xong. Tu level 2 quai thuong se thinh thoang nhay dap.");
     }
 
+    const string skillAnim = bossAnim + "/BossAttackSkill/";
+    const string skillVfx = "Assets/_Data/Art/SFX/BossSkills/";
+    const string skillSound = "Assets/_Data/Audio/SFX/Boss/";
+
+    // Vampire: set. Giant: cau lua. Demon Queen: ca hai (dung clip attack2, attack4 cua chinh no).
+    // Chay lai: boss da co skill thi chi dien lai o nao dang trong, so da chinh tay van giu.
+    [MenuItem("Tools/Boss/3. Them skill set + cau lua + am thanh cho boss")]
+    public static void SetupSkills()
+    {
+        if (EditorApplication.isPlaying)
+        {
+            EditorUtility.DisplayDialog("Skill boss", "Dang Play. Tat Play roi bam lai nhe.", "OK");
+            return;
+        }
+        report.Clear();
+        BossManager manager = Object.FindObjectOfType<BossManager>();
+        AnimatorController humanoid = AssetDatabase.LoadAssetAtPath<AnimatorController>(bossAnim + "/BossHumanoid.controller");
+        AnimatorController demon = AssetDatabase.LoadAssetAtPath<AnimatorController>(bossAnim + "/BossDemon.controller");
+        if (manager == null || humanoid == null || demon == null)
+        {
+            EditorUtility.DisplayDialog("Skill boss", "Chua co boss. Mo SampleScene va chay menu 1 truoc nhe.", "OK");
+            return;
+        }
+
+        try
+        {
+            AddSkillStates(humanoid,
+                ExtractClip(skillAnim + "Boss-far-range-lighting-attack.fbx", bossAnim + "/Boss_Lightning.anim", true, false, false), 1f,
+                ExtractClip(skillAnim + "boss-consecutive-throw-fireball-attack.fbx", bossAnim + "/Boss_Fireball.anim", true, false, false), 1f);
+            // attack4 gio tay cao roi dap xuong: chay cham 0.5 cho hop voi goi set
+            AddSkillStates(demon,
+                ExtractClip(demonAnim + "attack4.fbx", bossAnim + "/Demon_Lightning.anim", false, false, false), 0.5f,
+                ExtractClip(demonAnim + "attack2.fbx", bossAnim + "/Demon_Fireball.anim", false, false, false), 1f);
+
+            foreach (BossCtrl boss in manager.GetComponentsInChildren<BossCtrl>(true))
+            {
+                string bossName = boss.name.ToLower();
+                if (bossName.Contains("vampire")) SetupLightning(boss, 4, 2.3f, 12f);
+                else if (bossName.Contains("giant")) SetupFireball(boss, new[] { 0.6f, 1.3f, 2.2f }, 1, 3.6f, 12f);
+                else if (bossName.Contains("demo"))
+                {
+                    SetupLightning(boss, 6, 3.4f, 14f);
+                    SetupFireball(boss, new[] { 0.8f, 1.45f }, 3, 2.1f, 11f);
+                }
+                else report.Add(boss.name + ": khong biet cho skill nao, bo qua");
+            }
+            foreach (string prefab in new[] { lightningVfx, fireballVfx, burnVfx }) FixMaterials(prefab);
+        }
+        finally
+        {
+            AssetDatabase.DeleteAsset(tempFolder);
+            AssetDatabase.SaveAssets();
+        }
+        EditorSceneManager.MarkSceneDirty(manager.gameObject.scene);
+        ShowReport("Them skill xong. Nho Ctrl+S de luu scene.");
+    }
+
+    // ================= Skill =================
+
+    const string lightningVfx = skillVfx + "vfx_Lightning_02.prefab";
+    const string fireballVfx = skillVfx + "Magic fire pro red-combo-attack.prefab";
+    const string burnVfx = skillVfx + "vfx_Flames_01.prefab";
+
+    static void AddSkillStates(AnimatorController ctrl, AnimationClip lightning, float lightningSpeed, AnimationClip fireball, float fireballSpeed)
+    {
+        AnimatorStateMachine sm = ctrl.layers[0].stateMachine;
+        AnimatorState idle = FindState(sm, "Idle");
+        AnimatorState dying = FindState(sm, "Dying");
+        if (idle == null || dying == null)
+        {
+            report.Add("LOI: " + ctrl.name + " khong co state Idle hoac Dying");
+            return;
+        }
+        AddActionState(ctrl, sm, "Lightning", lightning, "isLightning", idle, dying, lightningSpeed, 0.95f);
+        AddActionState(ctrl, sm, "Fireball", fireball, "isFireball", idle, dying, fireballSpeed, 0.95f);
+        EditorUtility.SetDirty(ctrl);
+    }
+
+    static void SetupLightning(BossCtrl boss, int strikeCount, float castTime, float cooldown)
+    {
+        BossSkillLightning skill = GetOrAdd<BossSkillLightning>(boss, out bool isNew);
+        if (isNew)
+        {
+            Set(skill, "strikeCount", strikeCount);
+            Set(skill, "castTime", castTime);
+            Set(skill, "cooldown", cooldown);
+            Set(skill, "castClipStart", 0.3f);
+        }
+        SetAsset<GameObject>(skill, "strikeEffect", lightningVfx);
+        SetAsset<AudioClip>(skill, "castClip", skillSound + "Chidori-lighting.mp3");
+    }
+
+    static void SetupFireball(BossCtrl boss, float[] throwTimes, int ballsPerThrow, float castTime, float cooldown)
+    {
+        BossSkillFireball skill = GetOrAdd<BossSkillFireball>(boss, out bool isNew);
+        if (isNew)
+        {
+            SerializedObject so = new SerializedObject(skill);
+            SerializedProperty times = so.FindProperty("throwTimes");
+            times.arraySize = throwTimes.Length;
+            for (int i = 0; i < throwTimes.Length; i++) times.GetArrayElementAtIndex(i).floatValue = throwTimes[i];
+            so.ApplyModifiedPropertiesWithoutUndo();
+            Set(skill, "ballsPerThrow", ballsPerThrow);
+            Set(skill, "castTime", castTime);
+            Set(skill, "cooldown", cooldown);
+            Set(skill, "castClipStart", 0.1f);
+        }
+        SetAsset<GameObject>(skill, "ballEffect", fireballVfx);
+        SetAsset<GameObject>(skill, "burnEffect", burnVfx);
+        SetAsset<AudioClip>(skill, "castClip", skillSound + "Fire-Sound-Effect-.mp3");
+        SetAsset<AudioClip>(skill, "hitClip", skillSound + "meteors-detonate.mp3");
+    }
+
+    static T GetOrAdd<T>(BossCtrl boss, out bool isNew) where T : BossSkill
+    {
+        T skill = boss.GetComponent<T>();
+        isNew = skill == null;
+        if (isNew) skill = Undo.AddComponent<T>(boss.gameObject);
+        report.Add(boss.name + ": " + (isNew ? "them " : "da co ") + typeof(T).Name);
+        return skill;
+    }
+
+    // Chi dien khi o do dang trong, khong ghi de cai da keo tay
+    static void SetAsset<T>(Component target, string field, string path) where T : Object
+    {
+        SerializedProperty p = new SerializedObject(target).FindProperty(field);
+        if (p != null && p.objectReferenceValue != null) return;
+        T asset = AssetDatabase.LoadAssetAtPath<T>(path);
+        if (asset == null) report.Add("THIEU file " + path);
+        else Set(target, field, asset);
+    }
+
+    // Material cua goi hieu ung lam cho Built-in -> vao URP bi tim. Doi sang shader URP tuong ung.
+    static void FixMaterials(string prefabPath)
+    {
+        GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
+        if (prefab == null) return;
+        foreach (ParticleSystemRenderer r in prefab.GetComponentsInChildren<ParticleSystemRenderer>(true))
+        {
+            foreach (Material mat in r.sharedMaterials)
+            {
+                if (mat == null) continue;
+                string shaderPath = AssetDatabase.GetAssetPath(mat.shader);
+                if (mat.shader.name.StartsWith("Particles/Standard")) ToUrpParticle(mat);
+                else if (shaderPath.EndsWith("/FireSphere.shader")) // goi Hovl co san ban .shadergraph cho URP
+                {
+                    Shader urp = AssetDatabase.LoadAssetAtPath<Shader>(shaderPath + "graph");
+                    if (urp == null) continue;
+                    mat.shader = urp;
+                    EditorUtility.SetDirty(mat);
+                    report.Add("Material " + mat.name + ": doi sang shader URP");
+                }
+            }
+        }
+    }
+
+    static void ToUrpParticle(Material mat)
+    {
+        Shader urp = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+        if (urp == null)
+        {
+            report.Add("CHU Y: khong thay shader URP Particles/Unlit, material " + mat.name + " giu nguyen");
+            return;
+        }
+        Texture texture = mat.GetTexture("_MainTex");
+        Color color = mat.GetColor("_Color");
+        mat.shader = urp;
+        mat.SetTexture("_BaseMap", texture);
+        mat.SetColor("_BaseColor", color);
+        mat.SetFloat("_Surface", 1f); // Transparent
+        mat.SetFloat("_Blend", 0f);   // Alpha
+        mat.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+        mat.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+        mat.SetFloat("_ZWrite", 0f);
+        mat.SetFloat("_Cull", 0f);
+        mat.DisableKeyword("_ALPHABLEND_ON");
+        mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+        mat.SetOverrideTag("RenderType", "Transparent");
+        mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent;
+        EditorUtility.SetDirty(mat);
+        report.Add("Material " + mat.name + ": doi sang URP Particles/Unlit");
+    }
+
     // ================= Boss =================
 
     struct BossStats

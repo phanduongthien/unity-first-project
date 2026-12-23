@@ -27,6 +27,12 @@ public abstract class EnemyCtrl : PoolObj
     // Dang ban lam don dac biet (nhay dap, gam...) -> EnemyMoving dung dieu khien
     public virtual bool IsBusy => this.enemyAttackJump != null && this.enemyAttackJump.IsJumping;
 
+    // Boss override de tung skill. EnemyMoving goi khi dang duoi player, tra ve true = da bat dau ra chieu
+    public virtual bool TryUseSkill(Vector3 playerPos, float distance)
+    {
+        return false;
+    }
+
     protected HashSet<string> animParams; // nho san ten cac parameter, khoi hoi Animator moi frame
 
     public virtual bool HasAnimParam(string paramName)

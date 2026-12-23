@@ -223,6 +223,9 @@ public class EnemyMoving : SaiMonoBehaviour
         }
         else this.lostTimer = 0f;
 
+        // Boss: thu tung skill (set, cau lua). Quai thuong luon tra ve false
+        if (this.enemyCtrl.TryUseSkill(playerPos, distance)) return true;
+
         // Player o tam vua phai: thu nhay dap
         EnemyAttackJump jump = this.enemyCtrl.EnemyAttackJump;
         if (jump != null && jump.TryJumpPlayer(playerPos, distance)) return true;

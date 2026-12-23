@@ -19,13 +19,52 @@ public class BossCtrl : EnemyCtrl
     [SerializeField] protected float enrageSpeedMul = 1.3f;    // noi gian: chay nhanh hon
     [SerializeField] protected float enrageCooldownMul = 0.6f; // noi gian: nhay dap lien tuc hon
 
+    [Header("Skill")]
+    [SerializeField] protected float skillGap = 2.5f; // nghi it nhat bao lau giua 2 don lon, de player kip danh lai
+    protected BossSkill[] skills = new BossSkill[0];
+    protected float skillGapTimer = 0f;
+
     protected float roarTimer = 0f;
     protected bool needRoar = false;
     protected bool isEnraged = false;
     public bool IsEnraged => isEnraged;
 
-    // Dang gam hoac dang nhay: EnemyMoving khong duoc dieu khien
-    public override bool IsBusy => base.IsBusy || this.needRoar || this.roarTimer > 0f;
+    // Dang nhay dap hoac dang ra skill
+    protected virtual bool IsUsingSkill
+    {
+        get
+        {
+            if (base.IsBusy) return true;
+            foreach (BossSkill skill in this.skills) if (skill.IsCasting) return true;
+            return false;
+        }
+    }
+
+    // Dang gam, nhay hoac ra skill: EnemyMoving khong duoc dieu khien
+    public override bool IsBusy => this.IsUsingSkill || this.needRoar || this.roarTimer > 0f;
+
+    protected override void LoadComponents()
+    {
+        base.LoadComponents();
+        this.skills = GetComponentsInChildren<BossSkill>(true);
+    }
+
+    // Trong nhung skill dang dung duoc, boc ngau nhien 1 cai
+    public override bool TryUseSkill(Vector3 playerPos, float distance)
+    {
+        if (this.skillGapTimer > 0f) return false;
+        BossSkill chosen = null;
+        int count = 0;
+        foreach (BossSkill skill in this.skills)
+        {
+            if (!skill.CanCast(playerPos, distance)) continue;
+            count++;
+            if (Random.Range(0, count) == 0) chosen = skill;
+        }
+        if (chosen == null) return false;
+        chosen.Cast();
+        return true;
+    }
 
     // Pool so sanh theo ten nay -> moi boss mot ten rieng
     public override string GetName()
@@ -46,13 +85,17 @@ public class BossCtrl : EnemyCtrl
         if (this.agent != null) this.agent.speed = this.moveSpeed;
         this.needRoar = true; // Animator chua san sang trong OnEnable, doi toi Update dau tien
         this.roarTimer = 0f;
+        this.skillGapTimer = this.skillGap;
     }
 
     protected virtual void Update()
     {
         if (this.enemyDameReceiver.IdDead) return;
-        // Chi bat dau gam khi khong nhay do
-        if (this.needRoar && !base.IsBusy)
+        if (this.IsUsingSkill) this.skillGapTimer = this.skillGap;
+        else if (this.skillGapTimer > 0f) this.skillGapTimer -= Time.deltaTime;
+
+        // Chi bat dau gam khi khong nhay, khong ra skill do
+        if (this.needRoar && !this.IsUsingSkill)
         {
             this.needRoar = false;
             this.roarTimer = this.roarTime;
@@ -70,6 +113,7 @@ public class BossCtrl : EnemyCtrl
         this.needRoar = true;
         if (this.agent != null) this.agent.speed = this.moveSpeed * this.enrageSpeedMul;
         if (this.enemyAttackJump != null) this.enemyAttackJump.SetCooldownMul(this.enrageCooldownMul);
+        foreach (BossSkill skill in this.skills) skill.SetCooldownMul(this.enrageCooldownMul);
         Debug.Log(transform.name + ": noi gian!", gameObject);
     }
 }
