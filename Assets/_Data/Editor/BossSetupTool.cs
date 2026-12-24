@@ -153,7 +153,7 @@ public static class BossSetupTool
                 }
                 else report.Add(boss.name + ": khong biet cho skill nao, bo qua");
             }
-            foreach (string prefab in new[] { lightningVfx, fireballVfx, burnVfx }) FixMaterials(prefab);
+            foreach (string prefab in new[] { lightningVfx, fireballVfx, explosionVfx, burnVfx }) FixMaterials(prefab);
         }
         finally
         {
@@ -168,6 +168,7 @@ public static class BossSetupTool
 
     const string lightningVfx = skillVfx + "vfx_Lightning_02.prefab";
     const string fireballVfx = skillVfx + "Magic fire pro red-combo-attack.prefab";
+    const string explosionVfx = "Assets/GabrielAguiarProductions/FreeQuickEffectsVol1/Prefabs/vfx_Explosion_01.prefab";
     const string burnVfx = skillVfx + "vfx_Flames_01.prefab";
 
     static void AddSkillStates(AnimatorController ctrl, AnimationClip lightning, float lightningSpeed, AnimationClip fireball, float fireballSpeed)
@@ -215,6 +216,7 @@ public static class BossSetupTool
             Set(skill, "castClipStart", 0.1f);
         }
         SetAsset<GameObject>(skill, "ballEffect", fireballVfx);
+        SetAsset<GameObject>(skill, "explosionEffect", explosionVfx);
         SetAsset<GameObject>(skill, "burnEffect", burnVfx);
         SetAsset<AudioClip>(skill, "castClip", skillSound + "Fire-Sound-Effect-.mp3");
         SetAsset<AudioClip>(skill, "hitClip", skillSound + "meteors-detonate.mp3");
@@ -240,7 +242,7 @@ public static class BossSetupTool
     }
 
     // Material cua goi hieu ung lam cho Built-in -> vao URP bi tim. Doi sang shader URP tuong ung.
-    static void FixMaterials(string prefabPath)
+    public static void FixMaterials(string prefabPath)
     {
         GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
         if (prefab == null) return;

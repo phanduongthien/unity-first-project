@@ -16,7 +16,6 @@ public class ShopManager : SaiSingleton<ShopManager>
     [Header("Gia tri moi lan mua")]
     [SerializeField] protected int houseHpPerLevel = 100;
     [SerializeField] protected int houseRepairAmount = 200;
-    [SerializeField] protected int healthPackAmount = 50;
 
     // Mon nao da mua may lan. Dictionary khong hien trong Inspector nen co them ham GetLevel de xem
     protected Dictionary<ShopItemCode, int> levels = new Dictionary<ShopItemCode, int>();
@@ -97,7 +96,7 @@ public class ShopManager : SaiSingleton<ShopManager>
         reason = "";
         if (item == null) { reason = "Mon hang loi"; return false; }
         if (!this.IsShopTime()) { reason = "Chi mua duoc giua cac dot quai"; return false; }
-        if (this.IsMaxed(item)) { reason = "Da nang toi da"; return false; }
+        if (this.IsMaxed(item)) { reason = item.maxLevel == 1 ? "Da mua roi" : "Da nang toi da"; return false; }
         if (!this.CanApply(item.code, out reason)) return false;
         int price = this.GetPrice(item);
         if (this.GetMoney(item.currency) < price) { reason = "Khong du " + item.CurrencyName(); return false; }
@@ -138,11 +137,23 @@ public class ShopManager : SaiSingleton<ShopManager>
                 if (code == ShopItemCode.HouseRepair && this.IsFull(HouseCtrl.Instance.Receiver)) { reason = "Nha dang day mau"; return false; }
                 return true;
 
-            case ShopItemCode.HealthPack:
+            case ShopItemCode.HealthPack: // cat vao tui nen day mau hay dang chet van mua duoc
+            case ShopItemCode.HealthPackLarge:
+                if (!PlayerPotion.HasInstance || !PlayerPotion.Instance.CanAdd(this.GetPotionOf(code))) { reason = "Thieu ItemProfile " + this.GetPotionOf(code); return false; }
+                return true;
+
+            case ShopItemCode.Grenade:
+            case ShopItemCode.StunGrenade:
+                if (!PlayerGrenade.HasInstance || !PlayerGrenade.Instance.CanAdd(this.GetGrenadeOf(code))) { reason = "Thieu file cua " + this.GetGrenadeOf(code); return false; }
+                return true;
+
+            case ShopItemCode.GrenadeAim:
+                if (!PlayerGrenade.HasInstance) { reason = "Thieu PlayerGrenade"; return false; }
+                return true;
+
             case ShopItemCode.PlayerMaxHP:
                 if (!PlayerCtrl.HasInstance || PlayerCtrl.Instance.DameReceiver == null) { reason = "Khong tim thay player"; return false; }
                 if (PlayerCtrl.Instance.IsDead) { reason = "Dang chet, mua Hoi sinh truoc"; return false; }
-                if (code == ShopItemCode.HealthPack && this.IsFull(PlayerCtrl.Instance.DameReceiver)) { reason = "Mau dang day"; return false; }
                 return true;
 
             case ShopItemCode.InstantRevive:
@@ -160,9 +171,57 @@ public class ShopManager : SaiSingleton<ShopManager>
             case ShopItemCode.Power:
                 if (!PlayerUpgrades.HasInstance) { reason = "Thieu PlayerUpgrades"; return false; }
                 return true;
+
+            case ShopItemCode.SwordNormal:
+            case ShopItemCode.SwordFire:
+            case ShopItemCode.SwordIce:
+                if (!WeaponSwitcher.HasInstance || !WeaponSwitcher.Instance.CanAddSword(this.GetSwordOf(code))) { reason = "Thieu file cua kiem nay"; return false; }
+                return true;
+
+            case ShopItemCode.SwordNormalDamage:
+            case ShopItemCode.SwordFireDamage:
+            case ShopItemCode.SwordIceDamage:
+                if (!PlayerUpgrades.HasInstance) { reason = "Thieu PlayerUpgrades"; return false; }
+                if (!this.HasSword(this.GetSwordOf(code))) { reason = "Phai mua kiem nay truoc"; return false; }
+                return true;
+
+            case ShopItemCode.SwordSpeed:
+                if (!PlayerUpgrades.HasInstance) { reason = "Thieu PlayerUpgrades"; return false; }
+                if (!this.HasSword(ItemCode.SwordNormal) && !this.HasSword(ItemCode.SwordFire) && !this.HasSword(ItemCode.SwordIce)) { reason = "Phai mua kiem truoc"; return false; }
+                return true;
         }
         reason = "Mon nay chua lam";
         return false;
+    }
+
+    // Mon shop nay noi ve cay kiem nao
+    protected virtual ItemCode GetSwordOf(ShopItemCode code)
+    {
+        switch (code)
+        {
+            case ShopItemCode.SwordNormal:
+            case ShopItemCode.SwordNormalDamage: return ItemCode.SwordNormal;
+            case ShopItemCode.SwordFire:
+            case ShopItemCode.SwordFireDamage: return ItemCode.SwordFire;
+            case ShopItemCode.SwordIce:
+            case ShopItemCode.SwordIceDamage: return ItemCode.SwordIce;
+        }
+        return ItemCode.NoName;
+    }
+
+    protected virtual ItemCode GetPotionOf(ShopItemCode code)
+    {
+        return code == ShopItemCode.HealthPackLarge ? ItemCode.HealthPotionLarge : ItemCode.HealthPotion;
+    }
+
+    protected virtual ItemCode GetGrenadeOf(ShopItemCode code)
+    {
+        return code == ShopItemCode.StunGrenade ? ItemCode.StunGrenade : ItemCode.Grenade;
+    }
+
+    protected virtual bool HasSword(ItemCode sword)
+    {
+        return WeaponSwitcher.HasInstance && WeaponSwitcher.Instance.HasWeapon(sword);
     }
 
     protected virtual bool IsFull(DameReceiver receiver)
@@ -186,8 +245,16 @@ public class ShopManager : SaiSingleton<ShopManager>
                 break;
 
             case ShopItemCode.HealthPack:
-                PlayerCtrl.Instance.DameReceiver.Heal(this.healthPackAmount);
+            case ShopItemCode.HealthPackLarge:
+                PlayerPotion.Instance.Add(this.GetPotionOf(code), 1);
                 break;
+
+            case ShopItemCode.Grenade:
+            case ShopItemCode.StunGrenade:
+                PlayerGrenade.Instance.Add(this.GetGrenadeOf(code), 1);
+                break;
+
+            case ShopItemCode.GrenadeAim: break; // PlayerGrenade tu hoi GetLevel, khong can lam gi them
 
             case ShopItemCode.PlayerMaxHP:
                 PlayerDameReceiver player = PlayerCtrl.Instance.DameReceiver;
@@ -206,6 +273,14 @@ public class ShopManager : SaiSingleton<ShopManager>
             case ShopItemCode.GunDamage: PlayerUpgrades.Instance.UpgradeGunDamage(); break;
             case ShopItemCode.Armor: PlayerUpgrades.Instance.UpgradeArmor(); break;
             case ShopItemCode.Power: PlayerUpgrades.Instance.UpgradePower(); break;
+
+            case ShopItemCode.SwordNormal:
+            case ShopItemCode.SwordFire:
+            case ShopItemCode.SwordIce: WeaponSwitcher.Instance.AddSword(this.GetSwordOf(code)); break;
+            case ShopItemCode.SwordNormalDamage:
+            case ShopItemCode.SwordFireDamage:
+            case ShopItemCode.SwordIceDamage: PlayerUpgrades.Instance.UpgradeSwordDamage(this.GetSwordOf(code)); break;
+            case ShopItemCode.SwordSpeed: PlayerUpgrades.Instance.UpgradeSwordSpeed(); break;
         }
     }
 }

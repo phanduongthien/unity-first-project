@@ -12,6 +12,11 @@ public class InventoryUI : SaiSingleton<InventoryUI>
     
     [SerializeField] protected BtnItemInventory defaultItemInventoryUI;
     [SerializeField] protected List<BtnItemInventory> btnItems=new();
+
+    // Vu khi da bam lan 1, dang cho bam vu khi thu 2 de doi cho
+    protected ItemInventory selectedWeapon;
+    public ItemInventory SelectedWeapon => selectedWeapon;
+
     protected virtual void FixedUpdate()
     {
         this.ItemUpdating();
@@ -54,6 +59,7 @@ public class InventoryUI : SaiSingleton<InventoryUI>
     public virtual void Hide()
     {
         this.isShow = false;
+        this.selectedWeapon = null;
         this.showHide.gameObject.SetActive(this.isShow);
     }
     public virtual void Toggle()
@@ -85,6 +91,29 @@ public class InventoryUI : SaiSingleton<InventoryUI>
             }
            
         }
+        this.SortButtons(itemInvCtrl);
+    }
+
+    // Nut xep dung thu tu trong tui (nut mau bi an nam o vi tri 0)
+    protected virtual void SortButtons(InventoryCtrl itemInvCtrl)
+    {
+        for (int i = 0; i < itemInvCtrl.Items.Count; i++)
+        {
+            BtnItemInventory btn = this.GetExistItem(itemInvCtrl.Items[i]);
+            if (btn != null && btn.transform.GetSiblingIndex() != i + 1) btn.transform.SetSiblingIndex(i + 1);
+        }
+    }
+
+    // Bam vu khi nay roi bam vu khi kia -> doi cho cho nhau, phim so doi theo
+    public virtual void ClickWeapon(ItemInventory weapon)
+    {
+        if (this.selectedWeapon == null)
+        {
+            this.selectedWeapon = weapon;
+            return;
+        }
+        if (this.selectedWeapon != weapon && WeaponSwitcher.HasInstance) WeaponSwitcher.Instance.Swap(this.selectedWeapon, weapon);
+        this.selectedWeapon = null; // bam lai chinh no = bo chon
     }
     protected virtual BtnItemInventory GetExistItem(ItemInventory item)
     {

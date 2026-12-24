@@ -27,7 +27,9 @@ public abstract class BossSkill : SaiMonoBehaviour
     protected bool isCasting = false;
     public bool IsCasting => isCasting;
     protected float cooldownTimer = 0f;
-    protected float cooldownMul = 1f;
+
+    // Boss cang mat mau thi thoi gian trong chieu troi cang nhanh (animation cung nhanh theo)
+    protected float StepTime => Time.fixedDeltaTime * this.enemyCtrl.AttackSpeed;
 
     protected int Damage => Mathf.RoundToInt(this.enemyCtrl.EnemyAttack.Damage * this.damageMul);
 
@@ -40,7 +42,6 @@ public abstract class BossSkill : SaiMonoBehaviour
     protected virtual void OnEnable()
     {
         this.isCasting = false;
-        this.cooldownMul = 1f;
         this.cooldownTimer = Random.Range(0.3f, 0.6f) * this.cooldown; // vua ra san thi chua tung chieu ngay
         BossSound.Preload(this.castClip);
     }
@@ -53,14 +54,7 @@ public abstract class BossSkill : SaiMonoBehaviour
 
     protected virtual void FixedUpdate()
     {
-        if (!this.isCasting && this.cooldownTimer > 0f) this.cooldownTimer -= Time.fixedDeltaTime;
-    }
-
-    // Boss noi gian: 0.6 = hoi chieu nhanh hon 40%
-    public virtual void SetCooldownMul(float mul)
-    {
-        this.cooldownMul = mul;
-        this.cooldownTimer *= mul;
+        if (!this.isCasting && this.cooldownTimer > 0f) this.cooldownTimer -= Time.fixedDeltaTime * this.enemyCtrl.CooldownSpeed;
     }
 
     public virtual bool CanCast(Vector3 playerPos, float distance)
@@ -73,14 +67,14 @@ public abstract class BossSkill : SaiMonoBehaviour
     public virtual void Cast()
     {
         this.isCasting = true;
-        this.cooldownTimer = this.cooldown * this.cooldownMul;
+        this.cooldownTimer = this.cooldown;
 
         NavMeshAgent agent = this.enemyCtrl.Agent;
         agent.isStopped = true;
         agent.velocity = Vector3.zero;
 
         this.enemyCtrl.PlayTrigger(this.animTrigger);
-        BossSound.Play(this.castClip, transform.position, this.castVolume, this.castTime, this.castClipStart);
+        BossSound.Play(this.castClip, transform.position, this.castVolume, this.castTime / this.enemyCtrl.AttackSpeed, this.castClipStart);
         StartCoroutine(this.CastRoutine());
     }
 

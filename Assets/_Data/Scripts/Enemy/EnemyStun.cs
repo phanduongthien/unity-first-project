@@ -63,6 +63,15 @@ public class EnemyStun : SaiMonoBehaviour
         if (this.hasTrigger && this.enemyCtrl.Animator != null) this.enemyCtrl.Animator.SetTrigger(this.animTrigger);
     }
 
+    // Giu yen quai ma khong day lui, khong doi huong (skill C, V cua kiem dang keo quai di)
+    public virtual void Hold(float duration)
+    {
+        if (this.enemyCtrl.EnemyDameReceiver.IdDead) return;
+        if (this.enemyCtrl.EnemyAttackJump != null) this.enemyCtrl.EnemyAttackJump.Cancel();
+        this.stunTimer = Mathf.Max(this.stunTimer, duration);
+        this.knockbackLeft = 0f;
+    }
+
     protected virtual void FixedUpdate()
     {
         if (this.stunTimer > 0f) this.stunTimer -= Time.fixedDeltaTime;

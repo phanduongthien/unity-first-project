@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: HealthPack
   m_EditorClassIdentifier: 
   code: 6
-  displayName: Tui mau
-  description: Hoi 50 mau cho player
+  displayName: Binh mau nho
+  description: Bam H de uong, hoi 50 mau
   currency: 4
   basePrice: 25
   priceGrowth: 1.0

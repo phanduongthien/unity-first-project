@@ -36,6 +36,16 @@ public class PlayerCtrl : SaiSingleton<PlayerCtrl>
         this.LoadCrossHairPointer();
         this.LoadLevel();
         this.LoadDameReceiver();
+        this.LoadSword();
+    }
+    // AttackSword: chem + ulti. SwordSkills: skill Z X C V. PlayerPotion: bam H uong mau. PlayerGrenade: phim F cam va nem luu dan. WeaponSwitcher: doi vu khi bang phim so. Chua gan thi tu them
+    protected virtual void LoadSword()
+    {
+        if (GetComponent<AttackSword>() == null) gameObject.AddComponent<AttackSword>();
+        if (GetComponent<SwordSkills>() == null) gameObject.AddComponent<SwordSkills>();
+        if (GetComponent<PlayerPotion>() == null) gameObject.AddComponent<PlayerPotion>();
+        if (GetComponent<PlayerGrenade>() == null) gameObject.AddComponent<PlayerGrenade>();
+        if (GetComponent<WeaponSwitcher>() == null) gameObject.AddComponent<WeaponSwitcher>();
     }
     protected virtual void LoadDameReceiver()
     {
@@ -48,9 +58,14 @@ public class PlayerCtrl : SaiSingleton<PlayerCtrl>
         Debug.Log(transform.name + ": tu them PlayerDameReceiver", gameObject);
     }
 
-    // Chet: khoa dieu khien, an nhan vat. Song lai: mo lai nhu cu.
+    [Header("Chet")]
+    [SerializeField] protected float bodyTime = 4f; // nga xuong roi nam lai bao lau thi xac bien mat
+    protected Coroutine deathRoutine;
+
+    // Chet: khoa dieu khien, nga xuong, mot luc sau moi an nhan vat. Song lai: mo lai nhu cu.
     public virtual void SetAlive(bool alive)
     {
+        if (!alive && PlayerGrenade.HasInstance) PlayerGrenade.Instance.ForceStop(); // cat luu dan, hien lai vu khi
         vThirdPersonInput input = GetComponent<vThirdPersonInput>();
         if (input != null) input.enabled = alive;
 
@@ -64,23 +79,53 @@ public class PlayerCtrl : SaiSingleton<PlayerCtrl>
         Collider col = GetComponent<Collider>();
         if (col != null) col.enabled = alive; // quai va dan khong trung xac
 
+        AttackSword attack = GetComponent<AttackSword>();
+        if (this.deathRoutine != null) StopCoroutine(this.deathRoutine);
+        this.deathRoutine = null;
         if (!alive)
         {
-            // Chi an nhung renderer dang hien, luc song lai chi bat lai dung may cai do
-            System.Collections.Generic.List<Renderer> list = new System.Collections.Generic.List<Renderer>();
-            foreach (Renderer r in GetComponentsInChildren<Renderer>())
-            {
-                if (!r.enabled) continue;
-                r.enabled = false;
-                list.Add(r);
-            }
-            this.hiddenRenderers = list.ToArray();
+            bool hasClip = attack != null && attack.PlayExtra("Death", 2f, 0f, 1f, true);
+            if (hasClip) this.deathRoutine = StartCoroutine(this.DeathRoutine());
+            else this.HideBody(); // chua chay menu Tools/Kiem/1: an luon nhu cu
         }
         else
         {
+            if (attack != null) attack.StopExtra(true);
             foreach (Renderer r in this.hiddenRenderers) if (r != null) r.enabled = true;
             this.hiddenRenderers = new Renderer[0];
         }
+    }
+
+    // Chet tren khong thi roi xuong dat (Rigidbody dang kinematic nen phai tu keo xuong)
+    protected virtual IEnumerator DeathRoutine()
+    {
+        float speed = 0f;
+        for (float t = 0f; t < this.bodyTime; t += Time.fixedDeltaTime)
+        {
+            yield return new WaitForFixedUpdate();
+            if (!SwordSkills.FindGround(transform.position, 0.5f, 60f, out Vector3 ground)) continue;
+            speed += 20f * Time.fixedDeltaTime;
+            Vector3 pos = transform.position;
+            pos.y = Mathf.MoveTowards(pos.y, ground.y, speed * Time.fixedDeltaTime);
+            if (pos.y <= ground.y) speed = 0f;
+            transform.position = pos;
+        }
+        this.deathRoutine = null;
+        this.HideBody();
+    }
+
+    protected virtual void HideBody()
+    {
+        if (this.hiddenRenderers.Length > 0) return;
+        // Chi an nhung renderer dang hien, luc song lai chi bat lai dung may cai do
+        List<Renderer> list = new List<Renderer>();
+        foreach (Renderer r in GetComponentsInChildren<Renderer>())
+        {
+            if (!r.enabled) continue;
+            r.enabled = false;
+            list.Add(r);
+        }
+        this.hiddenRenderers = list.ToArray();
     }
 
     public virtual void Teleport(Vector3 position, Quaternion rotation)

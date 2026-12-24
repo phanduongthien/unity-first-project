@@ -21,11 +21,24 @@ public class BossVfx : MonoBehaviour
         pool.RemoveAll(v => v == null);
 
         BossVfx vfx = pool.Find(v => !v.gameObject.activeSelf);
+        // Hieu ung bi mat hat con (script khac xoa) thi bo, tao cai moi
+        if (vfx != null && System.Array.Exists(vfx.particles, p => p == null))
+        {
+            pool.Remove(vfx);
+            Destroy(vfx.gameObject);
+            vfx = null;
+        }
         if (vfx == null)
         {
             GameObject obj = Instantiate(prefab);
             vfx = obj.AddComponent<BossVfx>();
             vfx.particles = obj.GetComponentsInChildren<ParticleSystem>(true);
+            // Vai prefab (duong chem bay...) dat Stop Action = Destroy: phat xong tu xoa, lan sau lay ra dung lai la loi
+            foreach (ParticleSystem p in vfx.particles)
+            {
+                ParticleSystem.MainModule main = p.main;
+                main.stopAction = ParticleSystemStopAction.None;
+            }
             vfx.prefabScale = prefab.transform.localScale;
             pool.Add(vfx);
         }
@@ -48,7 +61,7 @@ public class BossVfx : MonoBehaviour
         if (this.isStopping) return;
         this.isStopping = true;
         this.fadeTime = newFadeTime;
-        foreach (ParticleSystem p in this.particles) p.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+        foreach (ParticleSystem p in this.particles) if (p != null) p.Stop(false, ParticleSystemStopBehavior.StopEmitting);
     }
 
     protected virtual void Update()

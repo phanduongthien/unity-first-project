@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   code: 3
   displayName: Dame gay phep
-  description: +15% dame gay (light, heavy, vung dot)
+  description: +15% dame light, heavy, vung dat
   currency: 2
   basePrice: 10
   priceGrowth: 1.4

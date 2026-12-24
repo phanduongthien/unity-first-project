@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 65bb46cf2087cea4fbf3af5a0f22a589, type: 3}
+  m_Name: SwordFire
+  m_EditorClassIdentifier: 
+  itemCode: 12
+  element: 1
+  damage: 10
+  effectTime: 3
+  burnPercent: 0.3
+  slowMul: 0.5
+  slowMulBoss: 0.8
+  prefab: {fileID: 6547270053017804577, guid: 34e4a0f2aaf5ffa498422bf883d30811, type: 3}
+  length: 1.25
+  gripRatio: 0.15
+  tipAtTop: 1
+  extraPosition: {x: 0, y: 0, z: 0}
+  extraRotation: {x: 0, y: 0, z: 0}
+  slashVfx: {fileID: 5313456068782518071, guid: 30306b16e5e2e2e4caa658c6abe2e131, type: 3}
+  impactVfx: {fileID: 1035977224672214417, guid: df372f9d4e10c294bac5d5b7f3b14a5e, type: 3}
+  multiSlashVfx: {fileID: 1116249604692860204, guid: fb1b6efe18bbb384b89b6d9262f01d0e, type: 3}
+  multiImpactVfx: {fileID: 2183146480622160771, guid: feaa2aa8a6fe4814eb3c9cd4eba940d3, type: 3}
+  vfxScale: 1
+  vfxColor: {r: 1, g: 0.25, b: 0.05, a: 1}
+  waveVfx: {fileID: 6882116249847192011, guid: c4b2ddd78a478394da66879a43e7af99, type: 3}
+  explosionVfx: {fileID: 5162910912013668194, guid: cf82839c411151342a7b2337bda9fb34, type: 3}
+  lightningVfx: {fileID: 3958596659431381315, guid: 34598f616547df045aaf40406cd1536d, type: 3}
+  explosionSound: {fileID: 8300000, guid: 9a6c11e92e6915845a37ae253f2d4d92, type: 3}
+  explosionSoundStart: 0.75
+  lightningSound: {fileID: 8300000, guid: b5e77fdfb0243994e8804270cdab34f2, type: 3}
+  slashSound: {fileID: 8300000, guid: 11e742453fd0d9542bcc42601f2d9859, type: 3}
+  soundStart: 2.5
+  soundTime: 0.8
+  soundVolume: 0.8
