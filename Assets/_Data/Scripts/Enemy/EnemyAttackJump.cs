@@ -36,7 +36,6 @@ public class EnemyAttackJump : SaiMonoBehaviour
     protected bool isJumping = false;
     public bool IsJumping => isJumping;
     protected float cooldownTimer = 0f;
-    protected float cooldownMul = 1f;
     protected float baseOffset = 0f;
     protected AoeRing ring;
 
@@ -61,7 +60,6 @@ public class EnemyAttackJump : SaiMonoBehaviour
     protected virtual void OnEnable()
     {
         this.isJumping = false;
-        this.cooldownMul = 1f;
         // Moi con bat dau lech nhau 1 chut, khong thi ca bay nhay cung luc
         this.cooldownTimer = Random.Range(0.3f, 1f) * this.cooldown;
     }
@@ -79,14 +77,7 @@ public class EnemyAttackJump : SaiMonoBehaviour
 
     protected virtual void FixedUpdate()
     {
-        if (!this.isJumping && this.cooldownTimer > 0f) this.cooldownTimer -= Time.fixedDeltaTime;
-    }
-
-    // Boss noi gian goi ham nay: 0.6 = hoi chieu nhanh hon 40%
-    public virtual void SetCooldownMul(float mul)
-    {
-        this.cooldownMul = mul;
-        this.cooldownTimer *= mul;
+        if (!this.isJumping && this.cooldownTimer > 0f) this.cooldownTimer -= Time.fixedDeltaTime * this.enemyCtrl.CooldownSpeed;
     }
 
     // EnemyMoving goi khi dang duoi player. Tra ve true = da bat dau nhay
@@ -110,7 +101,7 @@ public class EnemyAttackJump : SaiMonoBehaviour
         if (level < this.minLevel) return false;
         if (!this.enemyCtrl.HasAnimParam(this.animTrigger)) return false; // chua co animation nhay
 
-        this.cooldownTimer = this.cooldown * this.cooldownMul;
+        this.cooldownTimer = this.cooldown;
         if (Random.value > this.jumpChance) return false; // khong trung thi doi het hoi chieu moi thu lai
 
         StartCoroutine(this.JumpRoutine(this.GetLandPosition(targetPos)));
@@ -126,6 +117,9 @@ public class EnemyAttackJump : SaiMonoBehaviour
         if (NavMesh.Raycast(from, near.position, out NavMeshHit wall, agent.areaMask)) return wall.position;
         return near.position;
     }
+
+    // Boss cang mat mau thi thoi gian trong don troi cang nhanh (animation cung nhanh theo)
+    protected float StepTime => Time.fixedDeltaTime * this.enemyCtrl.AttackSpeed;
 
     protected virtual IEnumerator JumpRoutine(Vector3 landPos)
     {
@@ -144,7 +138,7 @@ public class EnemyAttackJump : SaiMonoBehaviour
         {
             yield return new WaitForFixedUpdate();
             if (this.IsInterrupted()) yield break;
-            timer += Time.fixedDeltaTime;
+            timer += this.StepTime;
             this.ring.SetProgress(timer / total);
         }
 
@@ -155,7 +149,7 @@ public class EnemyAttackJump : SaiMonoBehaviour
         {
             yield return new WaitForFixedUpdate();
             if (this.IsInterrupted()) yield break;
-            air += Time.fixedDeltaTime;
+            air += this.StepTime;
             float t = Mathf.Clamp01(air / this.airTime);
             Vector3 step = Vector3.Lerp(startPos, landPos, t) - agent.nextPosition;
             step.y = 0f;
@@ -176,7 +170,7 @@ public class EnemyAttackJump : SaiMonoBehaviour
         {
             yield return new WaitForFixedUpdate();
             if (this.IsInterrupted()) yield break;
-            rest += Time.fixedDeltaTime;
+            rest += this.StepTime;
         }
         this.EndJump();
     }

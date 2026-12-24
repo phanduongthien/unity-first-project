@@ -8,18 +8,19 @@ public class BossSkillFireball : BossSkill
 {
     [Header("Cau lua")]
     [SerializeField] protected GameObject ballEffect;
+    [SerializeField] protected GameObject explosionEffect;
     [SerializeField] protected GameObject burnEffect;
     [SerializeField] protected Transform hand;          // de trong: model Humanoid tu tim tay phai, model khac thi bay ra tu truoc nguc
     [SerializeField] protected float[] throwTimes = { 0.6f, 1.3f, 2.2f };
     [SerializeField] protected int ballsPerThrow = 1;
     [SerializeField] protected float spreadAngle = 18f;
     [SerializeField] protected float ballSpeed = 15f;
-    [SerializeField] protected float blastRadius = 2f;
+    [SerializeField] protected float explosionRadius = 2.5f; // no: dame 1 lan
 
-    [Header("Lua chay tren dat")]
-    [SerializeField] protected float burnTime = 2.5f;
-    [SerializeField] protected float burnRadius = 1.3f;
-    [SerializeField] protected float burnDamageMul = 0.15f; // dame moi nua giay, nhan voi dame cau lua
+    [Header("Vung dot sau khi no")]
+    [SerializeField] protected float burnDuration = 4f;
+    [SerializeField] protected float burnAreaRadius = 2.5f;
+    [SerializeField] protected float burnTickMul = 0.25f; // dame moi nua giay, nhan voi dame cau lua
 
     [Header("Am thanh luc no")]
     [SerializeField] protected AudioClip hitClip;
@@ -52,7 +53,7 @@ public class BossSkillFireball : BossSkill
     protected override IEnumerator SkillRoutine()
     {
         int thrown = 0;
-        for (float timer = 0f; timer < this.castTime; timer += Time.fixedDeltaTime)
+        for (float timer = 0f; timer < this.castTime; timer += this.StepTime)
         {
             yield return new WaitForFixedUpdate();
             if (this.IsDead()) yield break;
@@ -83,10 +84,11 @@ public class BossSkillFireball : BossSkill
             float angle = (i - (this.ballsPerThrow - 1) * 0.5f) * this.spreadAngle;
             new BossFireball.Data
             {
-                ballEffect = this.ballEffect, burnEffect = this.burnEffect, speed = this.ballSpeed,
-                damage = this.Damage, blastRadius = this.blastRadius,
-                burnTime = this.burnTime, burnRadius = this.burnRadius,
-                burnDamage = Mathf.Max(1, Mathf.RoundToInt(this.Damage * this.burnDamageMul)),
+                ballEffect = this.ballEffect, explosionEffect = this.explosionEffect, burnEffect = this.burnEffect,
+                speed = this.ballSpeed * this.enemyCtrl.AttackSpeed,
+                damage = this.Damage, blastRadius = this.explosionRadius,
+                burnTime = this.burnDuration, burnRadius = this.burnAreaRadius,
+                burnDamage = Mathf.Max(1, Mathf.RoundToInt(this.Damage * this.burnTickMul)),
                 hitClip = this.hitClip, hitVolume = this.hitVolume,
             }.Launch(from, Quaternion.AngleAxis(angle, Vector3.up) * dir);
         }

@@ -8,7 +8,8 @@ public class InventoryTester : SaiMonoBehaviour
     [ProButton]
     protected virtual void AddTestItems(ItemCode itemCode,int count)
     {
-        InventoryCtrl items = InventoryManager.Instance.GetByName(InvCodeName.Items);
+        if (!this.CanTest(itemCode, count)) return;
+        InventoryCtrl items = this.GetBag(itemCode);
         for (int i = 0; i < count; i++)
         {
             ItemInventory wand = new();
@@ -17,11 +18,13 @@ public class InventoryTester : SaiMonoBehaviour
             wand.itemCount = 1;
             items.AddItem(wand);
         }
+        Debug.Log("AddTestItems: them " + count + " " + itemCode, gameObject);
     }
     [ProButton]
     protected virtual void RemoveTestItems(ItemCode itemCode, int count)
     {
-        InventoryCtrl items = InventoryManager.Instance.GetByName(InvCodeName.Items);
+        if (!this.CanTest(itemCode, count)) return;
+        InventoryCtrl items = this.GetBag(itemCode);
         for (int i = 0; i < count; i++)
         {
             ItemInventory wand = new();
@@ -30,6 +33,25 @@ public class InventoryTester : SaiMonoBehaviour
             wand.itemCount = 1;
             items.RemoveItem(wand);
         }
+    }
+
+    // Nhap thieu thi noi ro thieu gi, khong im lang nhu truoc
+    protected virtual bool CanTest(ItemCode itemCode, int count)
+    {
+        string problem = "";
+        if (!Application.isPlaying) problem = "phai bam Play truoc";
+        else if (count <= 0) problem = "o count dang la " + count + ", nhap so lon hon 0";
+        else if (InventoryManager.Instance.GetProfileByCode(itemCode) == null) problem = itemCode + " khong co ItemProfile, chon itemCode khac";
+        if (problem == "") return true;
+        Debug.LogWarning("InventoryTester: " + problem, gameObject);
+        return false;
+    }
+
+    // Vang va Exp nam trong tui tien, bo nham vao tui do thi so Gold tren man hinh khong tang
+    protected virtual InventoryCtrl GetBag(ItemCode itemCode)
+    {
+        bool isMoney = itemCode == ItemCode.Gold || itemCode == ItemCode.PlayerExp;
+        return isMoney ? InventoryManager.Instance.Monies() : InventoryManager.Instance.Items();
     }
 
     [ProButton]

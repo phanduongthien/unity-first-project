@@ -62,8 +62,42 @@ public class InputManager : SaiSingleton<InputManager>
     {
         // Player dang cho hoi sinh thi khong ngam, khong ban
         if (PlayerCtrl.HasInstance && PlayerCtrl.Instance.IsDead) return false;
+        // Dang uong mau, cam luu dan thi khong ngam
+        if (this.IsHoldingGrenade()) return false;
+        if (PlayerPotion.HasInstance && PlayerPotion.Instance.IsDrinking) return false;
         // Dang mo shop thi chuot dung de bam nut, khong ngam ban
         if (UIShop.HasInstance && UIShop.Instance.IsShow) return false;
+        // Dang cam kiem thi chuot phai la gong ulti, khong phai ngam gay
+        if (WeaponSwitcher.HasInstance && WeaponSwitcher.Instance.IsHoldingSword) return false;
         return Input.GetMouseButton(1);
+    }
+
+    protected virtual bool IsHoldingGrenade()
+    {
+        return PlayerGrenade.HasInstance && PlayerGrenade.Instance.IsUsingMouse;
+    }
+
+    // Dang cam luu dan: giu chuot phai = ngam, bam chuot trai = nem (PlayerGrenade doc 3 ham nay)
+    public virtual bool IsGrenadeAim() => Input.GetMouseButton(1);
+    public virtual bool IsGrenadeThrowDown() => Input.GetMouseButtonDown(0);
+    public virtual bool IsGrenadeThrowHeld() => Input.GetMouseButton(0);
+
+    // Dang mo bang nao do thi chuot dung de bam nut, khong danh
+    public virtual bool IsUIOpen()
+    {
+        if (UIShop.HasInstance && UIShop.Instance.IsShow) return true;
+        if (InventoryUI.HasInstance && InventoryUI.Instance.IsShow) return true;
+        if (UISetting.HasInstance && UISetting.Instance.IsShow) return true;
+        return GameManager.HasInstance && GameManager.Instance.IsGameOver;
+    }
+
+    // Kiem: bam chuot trai = chem, giu chuot phai = gong ulti (AttackSword doc 2 ham nay)
+    public virtual bool IsSwordSlash()
+    {
+        return !this.IsUIOpen() && !this.IsHoldingGrenade() && Input.GetMouseButtonDown(0);
+    }
+    public virtual bool IsSwordCharge()
+    {
+        return !this.IsUIOpen() && !this.IsHoldingGrenade() && Input.GetMouseButton(1);
     }
 }

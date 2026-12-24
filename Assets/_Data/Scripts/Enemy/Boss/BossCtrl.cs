@@ -17,7 +17,17 @@ public class BossCtrl : EnemyCtrl
     [SerializeField] protected float roarTime = 2.5f;        // dung gam bao lau
     [SerializeField] protected float moveSpeed = 3f;
     [SerializeField] protected float enrageSpeedMul = 1.3f;    // noi gian: chay nhanh hon
-    [SerializeField] protected float enrageCooldownMul = 0.6f; // noi gian: nhay dap lien tuc hon
+
+    [Header("Cang mat mau cang manh (so luc gan het mau, day mau = 1)")]
+    [SerializeField] protected float maxAttackSpeed = 1.6f;   // ra don, gay dame nhanh hon
+    [SerializeField] protected float maxCooldownSpeed = 2.2f; // hoi chieu nhanh hon
+    [SerializeField] protected float maxRageDamage = 1.8f;    // dame to hon
+
+    // 0 = day mau, 1 = het mau. Tang deu theo tung chut mau mat di
+    public virtual float LostHp => 1f - Mathf.Clamp01((float)this.enemyDameReceiver.CurrentHP / Mathf.Max(1, this.enemyDameReceiver.MaxMP));
+    public override float AttackSpeed => Mathf.Lerp(1f, this.maxAttackSpeed, this.LostHp);
+    public override float CooldownSpeed => Mathf.Lerp(1f, this.maxCooldownSpeed, this.LostHp);
+    public override float RageDamage => Mathf.Lerp(1f, this.maxRageDamage, this.LostHp);
 
     [Header("Skill")]
     [SerializeField] protected float skillGap = 2.5f; // nghi it nhat bao lau giua 2 don lon, de player kip danh lai
@@ -90,9 +100,11 @@ public class BossCtrl : EnemyCtrl
 
     protected virtual void Update()
     {
-        if (this.enemyDameReceiver.IdDead) return;
+        bool isDead = this.enemyDameReceiver.IdDead;
+        if (this.animator != null) this.animator.speed = isDead ? 1f : this.AttackSpeed; // animation phai khop voi luc gay dame
+        if (isDead) return;
         if (this.IsUsingSkill) this.skillGapTimer = this.skillGap;
-        else if (this.skillGapTimer > 0f) this.skillGapTimer -= Time.deltaTime;
+        else if (this.skillGapTimer > 0f) this.skillGapTimer -= Time.deltaTime * this.CooldownSpeed;
 
         // Chi bat dau gam khi khong nhay, khong ra skill do
         if (this.needRoar && !this.IsUsingSkill)
@@ -102,7 +114,7 @@ public class BossCtrl : EnemyCtrl
             this.PlayTrigger(this.roarTrigger);
             return;
         }
-        if (this.roarTimer > 0f) this.roarTimer -= Time.deltaTime;
+        if (this.roarTimer > 0f) this.roarTimer -= Time.deltaTime * this.AttackSpeed;
     }
 
     // BossDameReceiver goi khi con nua mau
@@ -112,8 +124,6 @@ public class BossCtrl : EnemyCtrl
         this.isEnraged = true;
         this.needRoar = true;
         if (this.agent != null) this.agent.speed = this.moveSpeed * this.enrageSpeedMul;
-        if (this.enemyAttackJump != null) this.enemyAttackJump.SetCooldownMul(this.enrageCooldownMul);
-        foreach (BossSkill skill in this.skills) skill.SetCooldownMul(this.enrageCooldownMul);
         Debug.Log(transform.name + ": noi gian!", gameObject);
     }
 }

@@ -61,9 +61,19 @@ public class PlayerDameReceiver : DameReceiver
     // Giap (mua bang Exp trong shop) giam bot dame, it nhat van mat 1 mau
     public virtual int TakeEnemyHit(int hp)
     {
+        // Dang tung ulti kiem (chuot phai) thi bat tu. Luc con dang gong thi van an dame
+        if (this.IsInUlti()) return this.currentHP;
         float armor = PlayerUpgrades.HasInstance ? PlayerUpgrades.Instance.ArmorReduce : 0f;
         int damage = Mathf.Max(1, Mathf.RoundToInt(hp * (1f - armor)));
         return base.Deduct(damage);
+    }
+
+    protected AttackSword attackSword;
+    protected virtual bool IsInUlti()
+    {
+        // PlayerCtrl gan AttackSword vao luc chay nen tim khi can, tim thay roi thi giu lai
+        if (this.attackSword == null) this.attackSword = this.playerCtrl.GetComponent<AttackSword>();
+        return this.attackSword != null && this.attackSword.IsUlti;
     }
 
     public virtual float GetRespawnTime(int level)

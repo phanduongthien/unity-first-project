@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 43bbcd64c8b01925019204691e3a40ba, type: 3}
+  m_Name: Grenade
+  m_EditorClassIdentifier: 
+  itemCode: 30
+  displayName: Luu dan
+  icon: {fileID: 2800000, guid: f527b0a91c6901831d95cee839726f11, type: 3}
+  fuseTime: 4.5
+  damage: 40
+  radius: 5
+  selfDamage: 40
+  stunTime: 0
+  vfx: {fileID: 3702631383622039973, guid: 118505a724c5c5f449cde9a4c06a3a72, type: 3}
+  vfxScale: 0.1
+  vfxHeight: 3.5
+  vfxTime: 1.5
+  lightColor: {r: 1, g: 0.6, b: 0.25, a: 1}
+  sound: {fileID: 8300000, guid: 9a6c11e92e6915845a37ae253f2d4d92, type: 3}
+  soundStart: 0.75
+  soundTime: 2.5
+  soundVolume: 1

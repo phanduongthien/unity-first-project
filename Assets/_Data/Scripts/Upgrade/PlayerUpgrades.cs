@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 // Giu cac chi so nang cap. ShopManager goi cac ham Upgrade... khi mua.
@@ -31,6 +32,12 @@ public class PlayerUpgrades : SaiSingleton<PlayerUpgrades>
     [SerializeField] protected float armorPerLevel = 0.05f;      // giam 5% dame moi lan mua
     [SerializeField] protected float maxArmor = 0.6f;            // giam toi da 60%
 
+    [Header("Kiem - Vang")]
+    [SerializeField] protected float swordDamagePerLevel = 0.2f; // +20% dame moi lan mua, tinh rieng tung cay
+    [SerializeField] protected int swordSpeedLevel = 0;
+    [SerializeField] protected float swordSpeedPerLevel = 0.1f;  // +10% toc do chem, chung cho ca 3 cay
+    protected Dictionary<ItemCode, int> swordDamageLevels = new Dictionary<ItemCode, int>();
+
     public int StunLevel => stunLevel;
     public int MaxStunLevel => maxStunLevel;
     public float StunDuration => this.baseStunTime + this.stunTimePerLevel * (this.stunLevel - 1);
@@ -41,6 +48,13 @@ public class PlayerUpgrades : SaiSingleton<PlayerUpgrades>
     public float PlayerDamageMul => this.WandDamageMul * this.PowerMul;   // dan cua player: gay x suc manh
     public float GunDamageMul => 1f + this.gunDamagePerLevel * this.gunDamageLevel;
     public float ArmorReduce => Mathf.Min(this.maxArmor, this.armorPerLevel * this.armorLevel);
+
+    public float SwordSpeedMul => 1f + this.swordSpeedPerLevel * this.swordSpeedLevel;
+    public virtual float GetSwordDamageMul(ItemCode sword)
+    {
+        this.swordDamageLevels.TryGetValue(sword, out int level); // chua nang lan nao thi level = 0
+        return 1f + this.swordDamagePerLevel * level;
+    }
 
     // So lan da nang bang Exp -> PlayerLevel hien thanh "cap" cua player
     public int ExpUpgradeCount => this.playerHpLevel + this.armorLevel + this.powerLevel;
@@ -68,4 +82,10 @@ public class PlayerUpgrades : SaiSingleton<PlayerUpgrades>
     public virtual void UpgradePower() { this.powerLevel++; }
     public virtual void UpgradePlayerHP() { this.playerHpLevel++; }
     public virtual void UpgradeArmor() { this.armorLevel++; }
+    public virtual void UpgradeSwordSpeed() { this.swordSpeedLevel++; }
+    public virtual void UpgradeSwordDamage(ItemCode sword)
+    {
+        this.swordDamageLevels.TryGetValue(sword, out int level);
+        this.swordDamageLevels[sword] = level + 1;
+    }
 }

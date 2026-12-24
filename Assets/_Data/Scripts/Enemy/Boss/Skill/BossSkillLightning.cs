@@ -34,7 +34,7 @@ public class BossSkillLightning : BossSkill
         float lastStrike = this.firstRingTime + this.interval * (this.strikeCount - 1) + this.warnTime;
         float duration = Mathf.Max(this.castTime, lastStrike + 0.1f);
 
-        for (float timer = 0f; timer < duration; timer += Time.fixedDeltaTime)
+        for (float timer = 0f; timer < duration; timer += this.StepTime)
         {
             yield return new WaitForFixedUpdate();
             if (this.IsDead()) yield break;

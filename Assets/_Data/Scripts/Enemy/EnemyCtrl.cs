@@ -24,6 +24,11 @@ public abstract class EnemyCtrl : PoolObj
     public virtual float HpMultiplier => 1f;
     public virtual float DamageMultiplier => 1f;
 
+    // Boss mat mau cang nhieu thi 3 so nay cang lon. Quai thuong luon = 1
+    public virtual float AttackSpeed => 1f;   // toc do ra don: animation, luc gay dame, vong bao truoc
+    public virtual float CooldownSpeed => 1f; // toc do hoi chieu
+    public virtual float RageDamage => 1f;    // nhan vao dame
+
     // Dang ban lam don dac biet (nhay dap, gam...) -> EnemyMoving dung dieu khien
     public virtual bool IsBusy => this.enemyAttackJump != null && this.enemyAttackJump.IsJumping;
 
