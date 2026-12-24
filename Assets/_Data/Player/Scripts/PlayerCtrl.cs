@@ -46,6 +46,7 @@ public class PlayerCtrl : SaiSingleton<PlayerCtrl>
         if (GetComponent<PlayerPotion>() == null) gameObject.AddComponent<PlayerPotion>();
         if (GetComponent<PlayerGrenade>() == null) gameObject.AddComponent<PlayerGrenade>();
         if (GetComponent<WeaponSwitcher>() == null) gameObject.AddComponent<WeaponSwitcher>();
+        if (GetComponent<PlayerWater>() == null) gameObject.AddComponent<PlayerWater>(); // loi nuoc di cham lai
     }
     protected virtual void LoadDameReceiver()
     {

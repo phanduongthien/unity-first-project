@@ -16,6 +16,9 @@ public class ShopItemSO : ScriptableObject
 
     public virtual bool IsConsumable => this.maxLevel <= 0;
 
+    // Mon len duoc nhieu cap = nang cap -> ban o Gara. Con lai (do dung 1 lan, kiem...) -> ban o Shop
+    public virtual ShopType SoldAt => this.maxLevel > 1 ? ShopType.Gara : ShopType.Shop;
+
     // level = so lan da mua. Lan dau (level 0) = basePrice
     public virtual int GetPrice(int level)
     {

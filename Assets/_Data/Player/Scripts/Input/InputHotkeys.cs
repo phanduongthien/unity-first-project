@@ -7,7 +7,12 @@ public class InputHotkeys : SaiSingleton<InputHotkeys>
 {
     [SerializeField] protected KeyCode inventoryKey = KeyCode.Tab;    // doi phim trong Inspector neu muon
     [SerializeField] protected KeyCode settingKey = KeyCode.Escape;
-    [SerializeField] protected KeyCode shopKey = KeyCode.P;
+    [SerializeField] protected KeyCode shopPanelKey = KeyCode.E; // dung trong Shop/Gara: dong, mo lai bang mua do
+    [SerializeField] protected KeyCode reviveKey = KeyCode.R;    // dang chet: tra vang de hoi sinh ngay
+    public KeyCode ShopPanelKey => shopPanelKey;
+    public virtual bool IsInteractHeld() => Input.GetKey(this.shopPanelKey); // giu E: lay hang tren ke, tra tien
+    public KeyCode ReviveKey => reviveKey;
+    public virtual bool IsReviveDown() => Input.GetKeyDown(this.reviveKey);
 
     protected bool isToogleInventoryUI = false;
     public bool IsToogleInventoryUI => isToogleInventoryUI;
@@ -67,7 +72,7 @@ public class InputHotkeys : SaiSingleton<InputHotkeys>
 
     protected virtual void OpenShop()
     {
-        this.isToogleShopUI = Input.GetKeyDown(this.shopKey);
+        this.isToogleShopUI = Input.GetKeyDown(this.shopPanelKey);
     }
 
     protected virtual void OpenInventory()

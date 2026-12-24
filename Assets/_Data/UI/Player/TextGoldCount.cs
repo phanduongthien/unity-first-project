@@ -13,9 +13,6 @@ public class TextGoldCount : TextAbstract
     protected virtual void LoadGoldCount()
     {
         ItemInventory item =InventoryManager.Instance.Monies().FindItem(ItemCode.Gold);
-        string goldCOunt;
-        if (item == null) goldCOunt = "0";
-        else goldCOunt = item.itemCount.ToString();
-        this.textPro.text = goldCOunt;
+        this.ShowNumber(item == null ? 0 : item.itemCount);
     }
 }

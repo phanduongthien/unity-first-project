@@ -50,10 +50,30 @@ public class PlayerUpgrades : SaiSingleton<PlayerUpgrades>
     public float ArmorReduce => Mathf.Min(this.maxArmor, this.armorPerLevel * this.armorLevel);
 
     public float SwordSpeedMul => 1f + this.swordSpeedPerLevel * this.swordSpeedLevel;
-    public virtual float GetSwordDamageMul(ItemCode sword)
+    // extra: tinh them bao nhieu cap nua, ban nang cap dung de hien chi so sau khi nang
+    public virtual float GetSwordDamageMul(ItemCode sword, int extra = 0)
     {
         this.swordDamageLevels.TryGetValue(sword, out int level); // chua nang lan nao thi level = 0
-        return 1f + this.swordDamagePerLevel * level;
+        return 1f + this.swordDamagePerLevel * (level + extra);
+    }
+
+    public virtual float GetStunDuration(int extra)
+    {
+        return this.StunDuration + this.stunTimePerLevel * extra;
+    }
+
+    // Chi so tinh theo phan tram: 1 = 100%
+    public virtual float GetPercent(ShopItemCode code, int extra)
+    {
+        switch (code)
+        {
+            case ShopItemCode.WandDamage: return this.WandDamageMul + this.wandDamagePerLevel * extra;
+            case ShopItemCode.GunDamage: return this.GunDamageMul + this.gunDamagePerLevel * extra;
+            case ShopItemCode.Power: return this.PowerMul + this.powerPerLevel * extra;
+            case ShopItemCode.SwordSpeed: return this.SwordSpeedMul + this.swordSpeedPerLevel * extra;
+            case ShopItemCode.Armor: return Mathf.Min(this.maxArmor, this.armorPerLevel * (this.armorLevel + extra));
+        }
+        return 0f;
     }
 
     // So lan da nang bang Exp -> PlayerLevel hien thanh "cap" cua player

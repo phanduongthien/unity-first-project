@@ -14,6 +14,9 @@ public class EnemySpawning : EnemyManagerAbstract
     [SerializeField] protected bool useSpawnPosition = true;   // tat di thi sinh tai vi tri object EnemySpawning
     [SerializeField] protected Vector3 spawnPosition = new Vector3(-7.5f, 0f, -86.2f);
 
+    [SerializeField] protected Transform spawnPoint;           // co keo object vao day thi quai sinh tai object do (vd CuaHang/ChoRaQuai)
+    [SerializeField] protected Vector2 spawnSpread = new Vector2(3f, 2f); // sinh lech ngang, lech doc toi da bao nhieu met cho khoi chong len nhau
+
     [Header("Dot quai theo level")]
     [SerializeField] protected int baseCount = 25;
     [SerializeField] protected int countPerLevel = 20;
@@ -93,7 +96,18 @@ public class EnemySpawning : EnemyManagerAbstract
 
     public virtual Vector3 GetSpawnPosition()
     {
+        if (this.spawnPoint != null) return this.spawnPoint.position;
         return this.useSpawnPosition ? this.spawnPosition : transform.position;
+    }
+
+    // Co cua hang thi rai quai ra quanh cho sinh, khong co thi giu nhu cu
+    protected virtual Vector3 GetRandomSpawnPosition()
+    {
+        if (this.spawnPoint == null) return this.GetSpawnPosition();
+        Vector3 offset = new Vector3(
+            Random.Range(-this.spawnSpread.x, this.spawnSpread.x), 0f,
+            Random.Range(-this.spawnSpread.y, this.spawnSpread.y));
+        return this.spawnPoint.position + this.spawnPoint.rotation * offset;
     }
 
     // Ve qua cau do o cho sinh quai trong cua so Scene
@@ -150,7 +164,7 @@ public class EnemySpawning : EnemyManagerAbstract
 
     protected virtual EnemyCtrl SpawnOne(EnemyCtrl prefab)
     {
-        EnemyCtrl newEnemy = this.enemyManagerCtrl.EnemySpawner.Spawn(prefab, this.GetSpawnPosition());
+        EnemyCtrl newEnemy = this.enemyManagerCtrl.EnemySpawner.Spawn(prefab, this.GetRandomSpawnPosition());
         newEnemy.gameObject.SetActive(true);
         this.ApplyLevel(newEnemy, this.CurrentLevel);
         this.spawnEnemies.Add(newEnemy);

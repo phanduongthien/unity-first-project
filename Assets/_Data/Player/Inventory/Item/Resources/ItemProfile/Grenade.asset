@@ -16,6 +16,7 @@ MonoBehaviour:
   invCodeName: 1
   itemName: Luu dan (F)
   isStackable: 1
+  icon: {fileID: 2800000, guid: f527b0a91c6901831d95cee839726f11, type: 3}
   healAmount: 0
   handModel: {fileID: 2312058719468638546, guid: 4acde73c98751ac46ab2590042dcff20, type: 3}
   handScale: 0.8

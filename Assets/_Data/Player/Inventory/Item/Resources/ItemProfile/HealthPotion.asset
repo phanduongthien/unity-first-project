@@ -16,6 +16,7 @@ MonoBehaviour:
   invCodeName: 1
   itemName: Binh mau nho (H)
   isStackable: 1
+  icon: {fileID: 2800000, guid: eebe6e1b7824ec24eb3d3cac53476593, type: 3}
   healAmount: 50
   handModel: {fileID: 7975998872709633962, guid: a0eae60a9716e2348990c1db061c9576, type: 3}
   handScale: 0.8

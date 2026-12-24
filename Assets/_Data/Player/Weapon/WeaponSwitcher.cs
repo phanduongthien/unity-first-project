@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Doi vu khi bang phim so. Phim 1 = vu khi dau tien trong tui do, phim 2 = vu khi thu hai...
-// Muon doi thu tu: mo tui (Tab), bam vu khi nay roi bam vu khi kia de doi cho.
+// Muon doi thu tu: mo tui (Tab), keo vu khi nay tha len vu khi kia (hoac bam cai nay roi bam cai kia).
 // PlayerCtrl tu gan script nay vao Player, khoi keo tay.
 public class WeaponSwitcher : SaiSingleton<WeaponSwitcher>
 {
@@ -103,18 +103,6 @@ public class WeaponSwitcher : SaiSingleton<WeaponSwitcher>
     public virtual void AddSword(ItemCode code)
     {
         if (this.AddToBag(code)) this.Equip(code);
-    }
-
-    // Doi cho 2 vu khi trong tui -> doi luon phim so
-    public virtual void Swap(ItemInventory a, ItemInventory b)
-    {
-        InventoryCtrl bag = this.GetBag();
-        if (bag == null) return;
-        int indexA = bag.Items.IndexOf(a);
-        int indexB = bag.Items.IndexOf(b);
-        if (indexA < 0 || indexB < 0) return;
-        bag.Items[indexA] = b;
-        bag.Items[indexB] = a;
     }
 
     public virtual bool Equip(ItemCode code)

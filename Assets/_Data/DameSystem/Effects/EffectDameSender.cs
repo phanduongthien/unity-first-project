@@ -91,6 +91,9 @@ public class EffectDameSender : DameEffectSender
         {
             return hitInfo.point;
         }
+        // ClosestPoint chi chay voi Box/Sphere/Capsule va Mesh co tick Convex. Vach hang, nha la Mesh thuong
+        // nen Unity bao warning va tra ve sai diem: dung hop bao quanh thay the
+        if (collider is MeshCollider mesh && !mesh.convex) return collider.ClosestPointOnBounds(transform.position);
         return collider.ClosestPoint(transform.position);
     }
 

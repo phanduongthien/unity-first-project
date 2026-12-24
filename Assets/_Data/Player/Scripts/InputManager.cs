@@ -67,6 +67,7 @@ public class InputManager : SaiSingleton<InputManager>
         if (PlayerPotion.HasInstance && PlayerPotion.Instance.IsDrinking) return false;
         // Dang mo shop thi chuot dung de bam nut, khong ngam ban
         if (UIShop.HasInstance && UIShop.Instance.IsShow) return false;
+        if (UpgradeBench.IsOpen) return false;
         // Dang cam kiem thi chuot phai la gong ulti, khong phai ngam gay
         if (WeaponSwitcher.HasInstance && WeaponSwitcher.Instance.IsHoldingSword) return false;
         return Input.GetMouseButton(1);
@@ -86,6 +87,7 @@ public class InputManager : SaiSingleton<InputManager>
     public virtual bool IsUIOpen()
     {
         if (UIShop.HasInstance && UIShop.Instance.IsShow) return true;
+        if (UpgradeBench.IsOpen) return true;
         if (InventoryUI.HasInstance && InventoryUI.Instance.IsShow) return true;
         if (UISetting.HasInstance && UISetting.Instance.IsShow) return true;
         return GameManager.HasInstance && GameManager.Instance.IsGameOver;

@@ -30,6 +30,15 @@ public abstract class InventoryCtrl : SaiMonoBehaviour
         if (itemExist.itemCount==0) this.items.Remove(itemExist);
         return true;
     }
+    // Doi cho 2 mon trong tui. Thu tu vu khi trong tui cung la thu tu phim so
+    public virtual void Swap(ItemInventory a, ItemInventory b)
+    {
+        int indexA = this.items.IndexOf(a);
+        int indexB = this.items.IndexOf(b);
+        if (indexA < 0 || indexB < 0) return;
+        this.items[indexA] = b;
+        this.items[indexB] = a;
+    }
     public virtual ItemInventory FindItem(ItemCode item)
     {
         foreach (ItemInventory itemInventory in this.items) {

@@ -16,3 +16,4 @@ MonoBehaviour:
   invCodeName: 1
   itemName: Wand
   isStackable: 1
+  icon: {fileID: 2800000, guid: 43ab4f3224de10342b357214d340433b, type: 3}

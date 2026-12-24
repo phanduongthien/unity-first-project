@@ -13,9 +13,6 @@ public class TextExpCount : TextAbstract
     protected virtual void LoadGoldCount()
     {
         ItemInventory item =InventoryManager.Instance.Monies().FindItem(ItemCode.PlayerExp);
-        string PlayerExp;
-        if (item == null) PlayerExp = "0";
-        else PlayerExp = item.itemCount.ToString();
-        this.textPro.text = PlayerExp;
+        this.ShowNumber(item == null ? 0 : item.itemCount);
     }
 }

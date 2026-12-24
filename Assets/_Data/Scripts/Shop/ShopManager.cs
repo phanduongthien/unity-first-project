@@ -4,6 +4,7 @@ using UnityEngine;
 
 // Bo nao cua shop: doc danh sach mon (ShopItemSO trong Resources/ShopItems),
 // nho moi mon da mua may lan, tinh gia, tru dung loai tien (Vang hoac Exp) roi ap hieu ung.
+// Phai dung trong dung cua hang moi mua duoc: Shop ban do, Gara ban nang cap (xem ShopZone, ShopItemSO.SoldAt).
 // Scene chua co ShopManager thi tu tao (giong PlayerUpgrades).
 public class ShopManager : SaiSingleton<ShopManager>
 {
@@ -11,10 +12,11 @@ public class ShopManager : SaiSingleton<ShopManager>
     public List<ShopItemSO> Items => items;
 
     [Header("Mo shop")]
-    [SerializeField] protected bool canBuyDuringWave = true; // bam P mo shop ca luc dang danh (de mua hoi sinh)
+    [SerializeField] protected bool canBuyDuringWave = true; // dang danh van vao cua hang mua duoc
 
     [Header("Gia tri moi lan mua")]
     [SerializeField] protected int houseHpPerLevel = 100;
+    public int HouseHpPerLevel => houseHpPerLevel;
     [SerializeField] protected int houseRepairAmount = 200;
 
     // Mon nao da mua may lan. Dictionary khong hien trong Inspector nen co them ham GetLevel de xem
@@ -43,6 +45,32 @@ public class ShopManager : SaiSingleton<ShopManager>
         this.items.Sort((a, b) => a.order.CompareTo(b.order));
         if (this.items.Count == 0)
             Debug.LogWarning(transform.name + ": khong tim thay ShopItemSO nao trong Resources/ShopItems", gameObject);
+    }
+
+    // Hoi sinh ngay: luc chet khong vao shop duoc, nen mua thang bang 1 phim
+    protected virtual void Update()
+    {
+        if (!PlayerCtrl.HasInstance || !PlayerCtrl.Instance.IsDead) return;
+        if (!InputHotkeys.HasInstance || !InputHotkeys.Instance.IsReviveDown()) return;
+        ShopItemSO revive = this.FindItem(ShopItemCode.InstantRevive);
+        if (revive != null) this.Buy(revive, out _);
+    }
+
+    public virtual ShopItemSO FindItem(ShopItemCode code)
+    {
+        return this.items.Find(item => item.code == code);
+    }
+
+    // Hoi sinh khong bay trong cua hang nao, chi mua bang phim luc chet
+    public virtual bool IsSoldAt(ShopItemSO item, ShopType shopType)
+    {
+        return item.code != ShopItemCode.InstantRevive && item.SoldAt == shopType;
+    }
+
+    protected virtual bool IsInRightShop(ShopItemSO item)
+    {
+        if (item.code == ShopItemCode.InstantRevive) return true;
+        return ShopZone.Current != null && this.IsSoldAt(item, ShopZone.Current.Type);
     }
 
     public virtual int GetLevel(ShopItemCode code)
@@ -96,6 +124,7 @@ public class ShopManager : SaiSingleton<ShopManager>
         reason = "";
         if (item == null) { reason = "Mon hang loi"; return false; }
         if (!this.IsShopTime()) { reason = "Chi mua duoc giua cac dot quai"; return false; }
+        if (!this.IsInRightShop(item)) { reason = "Phai vao " + item.SoldAt + " moi mua duoc"; return false; }
         if (this.IsMaxed(item)) { reason = item.maxLevel == 1 ? "Da mua roi" : "Da nang toi da"; return false; }
         if (!this.CanApply(item.code, out reason)) return false;
         int price = this.GetPrice(item);
@@ -119,7 +148,7 @@ public class ShopManager : SaiSingleton<ShopManager>
 
         this.levels[item.code] = this.GetLevel(item.code) + 1;
         this.Apply(item.code);
-        message = "Da mua " + item.displayName + " (-" + price + " " + item.CurrencyName() + ")";
+        message = (item.SoldAt == ShopType.Gara ? "Da nang cap " : "Da mua ") + item.displayName + " (-" + price + " " + item.CurrencyName() + ")";
         Debug.Log("Shop: " + message, gameObject);
         this.OnBought?.Invoke(item);
         return true;

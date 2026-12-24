@@ -3,8 +3,8 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Bang Shop. Tu mo khi het dot quai (GameState.Shop), tu dong khi dot moi bat dau.
-// Bam P (InputHotkeys) de mo/dong bang tay.
+// Bang mua do, dung chung cho 2 cua hang. Buoc vao Gara (ShopZone.HasPanel) thi tu mo va chi hien mon cua noi do,
+// buoc ra thi tu dong. Dang o trong co the bam E (InputHotkeys) de dong/mo lai.
 // Can: 1 object con "ShowHide" chua noi dung, trong do co 1 nut mau BtnShopItem (se bi an,
 // script nhan ban no cho moi mon), 1 Image "Background" va 1 Text (TMP) ten "TextShopInfo" hien tien + thoi gian.
 public class UIShop : SaiSingleton<UIShop>
@@ -24,6 +24,7 @@ public class UIShop : SaiSingleton<UIShop>
     [SerializeField] protected float barWidth = 22f;
     [SerializeField] protected float scrollSpeed = 60f;   // lan 1 nac chuot thi di bao nhieu
     protected ScrollRect scroll;
+    protected ShopZone zone; // cua hang dang dung, o ngoai thi null
 
     protected List<BtnShopItem> btnItems = new List<BtnShopItem>();
     protected string message = "";
@@ -92,13 +93,21 @@ public class UIShop : SaiSingleton<UIShop>
 
     protected virtual void OnGameStateChanged(GameState state)
     {
-        if (state == GameState.Shop) this.Show();
-        else this.Hide(); // Wave, BossWave, GameOver
+        if (state != GameState.Shop) this.Hide(); // Wave, BossWave, GameOver. Con o trong cua hang thi bam E mo lai
     }
 
     protected virtual void LateUpdate()
     {
-        if (InputHotkeys.HasInstance && InputHotkeys.Instance.IsToogleShopUI) this.Toggle();
+        // Shop da bay hang tren ke thi mua bang ShopCart, khong mo bang
+        ShopZone current = ShopZone.Current != null && ShopZone.Current.HasPanel ? ShopZone.Current : null;
+        if (this.zone != current)
+        {
+            this.zone = current;
+            if (this.zone != null) this.Show();
+            else this.Hide();
+            return;
+        }
+        if (this.zone != null && InputHotkeys.HasInstance && InputHotkeys.Instance.IsToogleShopUI) this.Toggle();
     }
 
     protected virtual void Update()
@@ -110,10 +119,13 @@ public class UIShop : SaiSingleton<UIShop>
 
     public virtual void Show()
     {
+        if (this.zone == null) return; // phai dung trong cua hang
         if (GameManager.HasInstance && GameManager.Instance.IsGameOver) return;
+        this.messageTimer = 0f;
         this.isShow = true;
         if (this.showHide != null) this.showHide.gameObject.SetActive(true);
         this.CreateButtons();
+        this.FilterButtons();
         if (this.scroll != null) this.scroll.verticalNormalizedPosition = 1f; // mo shop la o tren cung
     }
 
@@ -127,6 +139,14 @@ public class UIShop : SaiSingleton<UIShop>
     {
         if (this.isShow) this.Hide();
         else this.Show();
+    }
+
+    // Chi hien mon ma cua hang nay ban
+    protected virtual void FilterButtons()
+    {
+        foreach (BtnShopItem btn in this.btnItems)
+            btn.gameObject.SetActive(ShopManager.Instance.IsSoldAt(btn.Item, this.zone.Type));
+        if (this.scroll != null) LayoutRebuilder.ForceRebuildLayoutImmediate(this.scroll.content);
     }
 
     // Tao nut cho moi mon (chi tao 1 lan). Goi luc Show vi ShopManager tu tao sau khi scene load
@@ -244,11 +264,13 @@ public class UIShop : SaiSingleton<UIShop>
         int gold = ShopManager.HasInstance ? ShopManager.Instance.GetMoney(ItemCode.Gold) : 0;
         int exp = ShopManager.HasInstance ? ShopManager.Instance.GetMoney(ItemCode.PlayerExp) : 0;
         string text = "Vang: " + gold + "    Exp: " + exp;
+        if (this.zone != null) text = this.zone.GetTitle() + "    " + text;
 
         if (this.enemySpawning != null && !this.enemySpawning.IsWaveRunning)
             text += "\nDot sau bat dau sau " + Mathf.CeilToInt(this.enemySpawning.ShopTimeLeft) + " giay";
         else
-            text += "\nDang co quai! (P de dong)";
+            text += "\nDang co quai!";
+        if (InputHotkeys.HasInstance) text += " (" + InputHotkeys.Instance.ShopPanelKey + " de dong)";
 
         if (this.messageTimer > 0f) text += "\n" + this.message;
         this.textInfo.text = text;
